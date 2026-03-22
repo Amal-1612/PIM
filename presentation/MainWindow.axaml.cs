@@ -13,5 +13,6 @@ public partial class MainWindow : Window
     public void OnReadClicked(object? sender, RoutedEventArgs e){}
     public void OnUpdateClicked(object? sender, RoutedEventArgs e){}
     public void OnDeleteClicked(object? sender, RoutedEventArgs e){}
+    
 
 }
