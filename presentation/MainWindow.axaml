@@ -6,7 +6,7 @@
         x:Class="t4g3_pim.MainWindow"
         Title="t4g3_pim">
         <StackPanel Margin="20">
-        <Image Source="C:\Users\amalh\Desktop\Universitet\2. Semester\VOP\t4g3-pim\presentation\assets\FullLogo.png" 
+        <Image Source="C:t4g3-pim\presentation\assets\FullLogo.png" 
                Width="90" 
                HorizontalAlignment="Left"
                Margin="0,0,0,20"/>
