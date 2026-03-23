@@ -3,13 +3,39 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        Width="1000" Height="700"
         x:Class="t4g3_pim.MainWindow"
         Title="t4g3_pim">
+        <SplitView x:Name="Sidebar"
+                   IsPaneOpen="True"
+                   DisplayMode="Inline"
+                   CompactPaneLength="50"
+                   OpenPaneLength="150"
+                   PaneBackground="DarkGreen">
+                 
+        <SplitView.Pane>
+                <StackPanel Spacing="5" Margin="5">
+                        <Button Content="="
+                                Width="40" Height="40"
+                                HorizontalContentAlignment="Center"
+                                Background="Transparent"
+                                Foreground="white"
+                                Click="OnTriggerPaneClicked"/>
+                        <ListBox Background="Transparent" Foreground="White">
+                                <ListBoxItem Content="Dashborad"/>
+                                <ListBoxItem Content="Products"/>
+                                <ListBoxItem Content="Settings"/>
+                        </ListBox>
+                </StackPanel>
+                </SplitView.Pane>
+        <SplitView.Content> 
+                <Border CornerRadius="10,0,0,0">
+                        <ScrollViewer>
         <StackPanel Margin="20">
-        <Image Source="C:t4g3-pim\presentation\assets\FullLogo.png" 
-               Width="90" 
-               HorizontalAlignment="Left"
-               Margin="0,0,0,20"/>
+             <!--   <Image Source="avares://t4g3_pim/assets/FullLogo.png" 
+                       Width="90" 
+                       HorizontalAlignment="Left"
+                       Margin="0,0,0,20"/> --> 
         
         <TextBlock Text="Product Information Manager"
                    FontSize="25"
@@ -56,6 +82,11 @@
                 Padding="10,5"
                 Click="OnDeleteClicked"/>
         </StackPanel>
+        <ContentControl x:Name="MainDisplayArea" Margin="0,30,0,0"/>
     </StackPanel>
+                                </ScrollViewer>
+                        </Border>
+                </SplitView.Content>
+                </SplitView>
    
 </Window>

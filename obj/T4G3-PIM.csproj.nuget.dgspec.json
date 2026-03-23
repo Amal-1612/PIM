@@ -1,26 +1,25 @@
 {
   "format": 1,
   "restore": {
-    "/home/jaevs/studiemappe/semester_2/semesterprojekt/T4G3-PIM/T4G3-PIM.csproj": {}
+    "C:\\Users\\amalh\\Desktop\\Universitet\\2. Semester\\VOP\\t4g3-pim\\T4G3-PIM.csproj": {}
   },
   "projects": {
-    "/home/jaevs/studiemappe/semester_2/semesterprojekt/T4G3-PIM/T4G3-PIM.csproj": {
+    "C:\\Users\\amalh\\Desktop\\Universitet\\2. Semester\\VOP\\t4g3-pim\\T4G3-PIM.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/jaevs/studiemappe/semester_2/semesterprojekt/T4G3-PIM/T4G3-PIM.csproj",
+        "projectUniqueName": "C:\\Users\\amalh\\Desktop\\Universitet\\2. Semester\\VOP\\t4g3-pim\\T4G3-PIM.csproj",
         "projectName": "T4G3-PIM",
-        "projectPath": "/home/jaevs/studiemappe/semester_2/semesterprojekt/T4G3-PIM/T4G3-PIM.csproj",
-        "packagesPath": "/home/jaevs/.nuget/packages/",
-        "outputPath": "/home/jaevs/studiemappe/semester_2/semesterprojekt/T4G3-PIM/obj/",
+        "projectPath": "C:\\Users\\amalh\\Desktop\\Universitet\\2. Semester\\VOP\\t4g3-pim\\T4G3-PIM.csproj",
+        "packagesPath": "C:\\Users\\amalh\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\amalh\\Desktop\\Universitet\\2. Semester\\VOP\\t4g3-pim\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "/home/jaevs/.nuget/NuGet/NuGet.Config"
+          "C:\\Users\\amalh\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
-          "/usr/lib/dotnet/library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -44,6 +43,32 @@
       "frameworks": {
         "net10.0": {
           "targetAlias": "net10.0",
+          "dependencies": {
+            "Avalonia": {
+              "target": "Package",
+              "version": "[11.3.12, )"
+            },
+            "Avalonia.Controls.WebView": {
+              "target": "Package",
+              "version": "[11.4.0, )"
+            },
+            "Avalonia.Desktop": {
+              "target": "Package",
+              "version": "[11.3.12, )"
+            },
+            "Avalonia.Diagnostics": {
+              "target": "Package",
+              "version": "[11.3.12, )"
+            },
+            "Avalonia.Fonts.Inter": {
+              "target": "Package",
+              "version": "[11.3.12, )"
+            },
+            "Avalonia.Themes.Fluent": {
+              "target": "Package",
+              "version": "[11.3.12, )"
+            }
+          },
           "imports": [
             "net461",
             "net462",
@@ -60,7 +85,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/lib/dotnet/sdk/10.0.104/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.102/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",

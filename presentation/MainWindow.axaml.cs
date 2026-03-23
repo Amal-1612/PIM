@@ -14,5 +14,8 @@ public partial class MainWindow : Window
     public void OnUpdateClicked(object? sender, RoutedEventArgs e){}
     public void OnDeleteClicked(object? sender, RoutedEventArgs e){}
     
-
+    public void OnTriggerPaneClicked(object sender, RoutedEventArgs e)
+    {
+        Sidebar.IsPaneOpen = !Sidebar.IsPaneOpen;
+    }
 }
