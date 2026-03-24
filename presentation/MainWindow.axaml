@@ -11,7 +11,7 @@
                    DisplayMode="Inline"
                    CompactPaneLength="50"
                    OpenPaneLength="150"
-                   PaneBackground="DarkGreen">
+                   PaneBackground="#333">
                  
         <SplitView.Pane>
                 <StackPanel Spacing="5" Margin="5">
@@ -22,7 +22,7 @@
                                 Foreground="white"
                                 Click="OnTriggerPaneClicked"/>
                         <ListBox Background="Transparent" Foreground="White">
-                                <ListBoxItem Content="Dashborad"/>
+                                <ListBoxItem Content="Dashboard"/>
                                 <ListBoxItem Content="Products"/>
                                 <ListBoxItem Content="Settings"/>
                         </ListBox>
@@ -32,15 +32,15 @@
                 <Border CornerRadius="10,0,0,0">
                         <ScrollViewer>
         <StackPanel Margin="20">
-             <!--   <Image Source="avares://t4g3_pim/assets/FullLogo.png" 
-                       Width="90" 
-                       HorizontalAlignment="Left"
-                       Margin="0,0,0,20"/> --> 
+              <!--  <Image Source="avares://t4g3_pim/assets/FullLogo.png"
+                       Width="90"
+                       HorizontalAlignment="Right"
+                       Margin="0,0,0,20"/> -->
         
         <TextBlock Text="Product Information Manager"
                    FontSize="25"
                    FontWeight="SemiBold"
-                   Foreground="DarkBlue"/>
+                   Foreground="Black"/>
         
         <Separator Margin="0,10"/>
         
@@ -59,25 +59,25 @@
                        TextWrapping="Wrap"/>
         </Border>
        
-        <TextBlock Text="Menu" FontWeight="Bold" Margin="0,10,0,5" Foreground="DarkBlue"/>
+        <TextBlock Text="Menu" FontWeight="Bold" Margin="0,10,0,5" Foreground="#333"/>
         <StackPanel Orientation="Horizontal" Spacing="10">
         <Button Content="Create Product"
-                Background="DarkOliveGreen"
+                Background="#555"
                 Foreground="White"
                 Padding="10,5"
                 Click="OnCreateClicked"/>
         <Button Content="Read Product"
-                Background="DarkOliveGreen"
+                Background="#555"
                 Foreground="White"
                 Padding="10,5"
                 Click="OnReadClicked"/>
         <Button Content="Update Product"
-                Background="DarkOliveGreen"
+                Background="#555"
                 Foreground="White"
                 Padding="10,5"
                 Click="OnUpdateClicked"/>
         <Button Content="Delete Product"
-                Background="DarkOliveGreen"
+                Background="#555"
                 Foreground="White"
                 Padding="10,5"
                 Click="OnDeleteClicked"/>

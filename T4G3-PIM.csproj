@@ -26,4 +26,9 @@
       <SubType>Code</SubType>
     </Compile>
   </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="presentation\assets\FullLogo.png" />
+    <AvaloniaResource Include="presentation\assets\FullLogo.png" />
+  </ItemGroup>
 </Project>
