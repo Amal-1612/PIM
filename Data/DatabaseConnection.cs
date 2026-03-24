@@ -1,6 +1,6 @@
 using Npgsql;
 
-namespace t4g3_pim.Data;
+namespace T4G3_PIM.Data;
 
 public class DatabaseConnection
 {
