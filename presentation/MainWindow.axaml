@@ -32,9 +32,9 @@
                 <Border CornerRadius="10,0,0,0">
                         <ScrollViewer>
         <StackPanel Margin="20">
-              <!--  <Image Source="avares://t4g3_pim/assets/FullLogo.png"
-                       Width="90"
-                       HorizontalAlignment="Right"
+            <!--   <Image Source="avares://presentation/assets/FullLogo.png"
+                       Width="100"
+                       HorizontalAlignment="Center"
                        Margin="0,0,0,20"/> -->
         
         <TextBlock Text="Product Information Manager"

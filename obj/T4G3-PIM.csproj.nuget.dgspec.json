@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\amalh\\Desktop\\Universitet\\2. Semester\\VOP\\t4g3-pim\\T4G3-PIM.csproj": {}
+    "C:\\Users\\amalh\\Desktop\\Universitet\\2semester\\VOP\\t4g3_pim\\T4G3-PIM.csproj": {}
   },
   "projects": {
-    "C:\\Users\\amalh\\Desktop\\Universitet\\2. Semester\\VOP\\t4g3-pim\\T4G3-PIM.csproj": {
+    "C:\\Users\\amalh\\Desktop\\Universitet\\2semester\\VOP\\t4g3_pim\\T4G3-PIM.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\amalh\\Desktop\\Universitet\\2. Semester\\VOP\\t4g3-pim\\T4G3-PIM.csproj",
+        "projectUniqueName": "C:\\Users\\amalh\\Desktop\\Universitet\\2semester\\VOP\\t4g3_pim\\T4G3-PIM.csproj",
         "projectName": "T4G3-PIM",
-        "projectPath": "C:\\Users\\amalh\\Desktop\\Universitet\\2. Semester\\VOP\\t4g3-pim\\T4G3-PIM.csproj",
+        "projectPath": "C:\\Users\\amalh\\Desktop\\Universitet\\2semester\\VOP\\t4g3_pim\\T4G3-PIM.csproj",
         "packagesPath": "C:\\Users\\amalh\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\amalh\\Desktop\\Universitet\\2. Semester\\VOP\\t4g3-pim\\obj\\",
+        "outputPath": "C:\\Users\\amalh\\Desktop\\Universitet\\2semester\\VOP\\t4g3_pim\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\amalh\\AppData\\Roaming\\NuGet\\NuGet.Config"

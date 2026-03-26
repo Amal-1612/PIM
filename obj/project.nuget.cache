@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "1hJfblHKkB0=",
+  "dgSpecHash": "JuepAY36opo=",
   "success": true,
-  "projectFilePath": "C:\\Users\\amalh\\Desktop\\Universitet\\2. Semester\\VOP\\t4g3-pim\\T4G3-PIM.csproj",
+  "projectFilePath": "C:\\Users\\amalh\\Desktop\\Universitet\\2semester\\VOP\\t4g3_pim\\T4G3-PIM.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\amalh\\.nuget\\packages\\avalonia\\11.3.12\\avalonia.11.3.12.nupkg.sha512",
     "C:\\Users\\amalh\\.nuget\\packages\\avalonia.angle.windows.natives\\2.1.25547.20250602\\avalonia.angle.windows.natives.2.1.25547.20250602.nupkg.sha512",
