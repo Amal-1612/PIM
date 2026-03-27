@@ -17,11 +17,14 @@ public class DataWriter
 
         NpgsqlConnection connection = _dbConn.GetConnection();
 
-        NpgsqlCommand command = new(statement, connection);
+        using(connection)
+        {
+            NpgsqlCommand command = new(statement, connection);
 
-        command.Parameters.AddWithValue("@name", product.Name);
-        command.Parameters.AddWithValue("@category_id", product.Category.Id);
+            command.Parameters.AddWithValue("@name", product.Name);
+            command.Parameters.AddWithValue("@category_id", product.Category.Id);
 
-        return command.ExecuteNonQuery() > 0;
+            return command.ExecuteNonQuery() > 0;
+        }
     }
 }
