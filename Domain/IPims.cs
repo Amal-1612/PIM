@@ -11,9 +11,6 @@ public interface IPims
     /// based on its product ID.
     /// </summary>
     /// <param name="productID">ID of the product.</param>
-    /// <remarks>
-    /// Product ID is a UUID.
-    /// </remarks>
     /// <returns>
     /// If a product with the given ID exists: an object
     /// of type Product, otherwise null.
@@ -33,13 +30,13 @@ public interface IPims
     /// Used to retrieve data about all products
     /// from a specific category.
     /// </summary>
-    /// <param name="categoryID">ID of the category.</param>
+    /// <param name="categoryName">ID of the category.</param>
     /// <returns>
-    /// If a category of the given ID exists: a list of
-    /// objects of type Product representing products
+    /// If a category with the given name exists: a list
+    /// of objects of type Product representing products
     /// from the specified category, otherwise null.
     /// </returns>
-    List<Product>? GetProductsFromCategory(string name);
+    List<Product>? GetProductsFromCategory(string categoryName);
 
     /// <summary>
     /// Used to retrieve data about all products
