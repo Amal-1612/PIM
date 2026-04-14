@@ -18,7 +18,7 @@ public interface IPims
     /// If a product with the given ID exists: an object
     /// of type Product, otherwise null.
     /// </returns>
-    Product? GetProduct(UUID productID);
+    Product? GetProduct(int productID);
 
     /// <summary>
     /// Used to retrieve data about all products.
@@ -27,7 +27,7 @@ public interface IPims
     /// A list of objects of type Product representing
     /// all products in the PIM system.
     /// </returns>
-    List<Product> GetProducts();
+    List<Product> GetAllProducts();
 
     /// <summary>
     /// Used to retrieve data about all products
@@ -39,7 +39,7 @@ public interface IPims
     /// objects of type Product representing products
     /// from the specified category, otherwise null.
     /// </returns>
-    List<Product>? GetProductsFromCategory(int categoryID);
+    List<Product>? GetProductsFromCategory(string name);
 
     /// <summary>
     /// Used to retrieve data about all products
