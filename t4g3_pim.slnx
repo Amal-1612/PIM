@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/t4g3_pim/">
+    <Project Path="t4g3_pim/T4G3_PIM.csproj" />
+  </Folder>
+  <Project Path="t4g3_pim.Tests/t4g3_pim.Tests.csproj" />
+</Solution>
