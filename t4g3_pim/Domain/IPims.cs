@@ -2,7 +2,9 @@
 the product information management system.
  */
 
-namespace t4g3_pim.Domain;
+using System.Collections.Generic;
+
+namespace T4G3_PIM.Domain;
 
 public interface IPims
 {
