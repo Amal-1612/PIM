@@ -1,8 +1,10 @@
+using System.ComponentModel;
+
 namespace T4G3_PIM.Domain;
 
 public class Product
 {
-    public int ID;
-    public string Name;
-    
+    public int ID { get; set; }
+    public string Name { get; set; }
+    public Category Category { get; set; }
 }
