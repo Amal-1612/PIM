@@ -51,4 +51,12 @@ public interface IPims
     /// products with prices in the specified range.
     /// </returns>
     List<Product> GetProductsPriceRange(int from, int to);
+
+    /// <summary>
+    /// Used to retrieve a list of category names.
+    /// </summary>
+    /// <returns>
+    /// A list of category names as strings.
+    /// </returns>
+    List<string> GetCategoryNames();
 }
