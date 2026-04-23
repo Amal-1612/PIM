@@ -14,7 +14,7 @@ public class DataWriter
 
     public bool CreateProduct(Product product)
     {
-        string statement = "INSERT INTO Products (name) VALUES (@name)";
+        string statement = "INSERT INTO Products (name, category_id) VALUES (@name, @category_id)";
 
         NpgsqlConnection connection = _dbConn.GetConnection();
 
@@ -23,6 +23,7 @@ public class DataWriter
             NpgsqlCommand command = new(statement, connection);
 
             command.Parameters.AddWithValue("@name", product.Name);
+            command.Parameters.AddWithValue("@category_id", product.Category.ID);
 
             return command.ExecuteNonQuery() > 0;
         }

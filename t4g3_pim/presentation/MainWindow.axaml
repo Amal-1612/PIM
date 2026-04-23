@@ -4,8 +4,8 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         Width="1000" Height="700"
-        x:Class="t4g3_pim.MainWindow"
-        Title="t4g3_pim">
+        x:Class="T4G3_PIM.presentation.MainWindow"
+        Title="T4G3_PIM">
         <SplitView x:Name="Sidebar"
                    IsPaneOpen="True"
                    DisplayMode="Inline"
