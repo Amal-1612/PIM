@@ -1,4 +1,5 @@
 using Npgsql;
+using T4G3_PIM.Domain;
 
 namespace T4G3_PIM.Data;
 

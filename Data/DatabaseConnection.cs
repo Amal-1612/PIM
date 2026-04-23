@@ -5,10 +5,10 @@ namespace T4G3_PIM.Data;
 public class DatabaseConnection
 {
     private string _host = "localhost";
-    private int _port = 5432;
-    private string _database = "product_database";
-    private string _username = "postgres";
-    private string _password = "password"; // Change this to your password.
+    private int _port = 5433;
+    private string _database = "pim_db";
+    private string _username = "pim";
+    private string _password = "pim"; // Change this to your password.
     private string _connectionString;
 
     // Constructor initializes connection string.
