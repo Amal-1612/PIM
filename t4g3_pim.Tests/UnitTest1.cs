@@ -1,4 +1,4 @@
-﻿namespace t4g3_pim.Tests;
+﻿/*namespace t4g3_pim.Tests;
 
 public class Tests
 {
@@ -13,3 +13,4 @@ public class Tests
         Assert.Pass();
     }
 }
+*/
