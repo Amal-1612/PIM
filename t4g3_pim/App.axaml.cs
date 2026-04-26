@@ -3,7 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using T4G3_PIM.presentation;
 
-namespace t4g3_pim;
+using T4G3_PIM.presentation;
 
 public partial class App : Application
 {

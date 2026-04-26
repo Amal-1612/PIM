@@ -1,25 +1,42 @@
 using System;
-using System.Data;
-using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia.Controls;
-using Avalonia.VisualTree;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Npgsql;
 using T4G3_PIM.Domain;
-namespace T4G3_PIM.presentation;
+using T4G3_PIM.Data;
 
+namespace T4G3_PIM.presentation;
 
 public partial class MainWindow : Window
 { 
+    
     private TextBox nameBox = new TextBox { Watermark = "Name" };
     private TextBox priceBox = new TextBox { Watermark = "Price" };
     private TextBox descBox = new TextBox { Watermark = "Description" };
     private TextBox catBox = new TextBox { Watermark = "Category" };
+    
+    // 1. Forbindelses-strengen (Login til Docker)
+    private readonly string ConnectionString = "Host=localhost;Port=5433;Username=pim;Password=pim;Database=pim_db";
+    
     public MainWindow()
-    {
+    { 
+     
         InitializeComponent();
         
+    }
+    // ─────────────────────── Hjælper metode til at vise fejl ───────────────────────
+
+    private void ShowError(Exception ex)
+    {
+        MainDisplayArea.Content = new TextBlock
+        {
+            Text       = "❌ Error: " + ex.Message,
+            Foreground = Brushes.Red,
+            TextWrapping = Avalonia.Media.TextWrapping.Wrap
+        };
     }
 
     public void OnCreateClicked(object? sender, RoutedEventArgs e)
@@ -53,11 +70,7 @@ public partial class MainWindow : Window
     {
         try 
         {
-            // 1. Forbindelses-strengen (Login til Docker)
-            string connectionString = "Host=localhost;Port=5433;Username=pim;Password=pim;Database=pim_db";
-
-        
-            using var con = new NpgsqlConnection(connectionString);
+            using var con = new NpgsqlConnection(ConnectionString);
             await con.OpenAsync(); 
 
             // 2. SQL-kommandoen
@@ -76,13 +89,169 @@ public partial class MainWindow : Window
             MainDisplayArea.Content = new TextBlock { Text = "❌ Connection error: " + ex.Message, Foreground = Avalonia.Media.Brushes.Red };
         }
     }
- 
+
     
-    public void OnReadClicked(object? sender, RoutedEventArgs e){}
+    //Viser datagrid i et gitter.
+    private static Border WrapInBorder(string title, DataGrid grid)
+    {
+        var label = new TextBlock
+        {
+            Text       = title,
+            FontSize   = 16,
+            FontWeight = FontWeight.Bold,
+            Margin     = new Avalonia.Thickness(0, 0, 0, 6)
+        };
+
+        var stack = new StackPanel { Spacing = 4 };
+        stack.Children.Add(label);
+        stack.Children.Add(grid);
+
+        return new Border
+        {
+            BorderBrush     = Brushes.Gray,
+            BorderThickness = new Avalonia.Thickness(1),
+            CornerRadius    = new Avalonia.CornerRadius(4),
+            Padding         = new Avalonia.Thickness(10),
+            Child           = stack
+        };
+    }
+    
+
+    // ─────────────────────── READ ───────────────────────
+
+    public void OnReadClicked(object? sender, RoutedEventArgs e)
+    {
+        // Fjerner tidligere resultater
+        TableArea.Content = null;
+
+        var header = new TextBlock
+        {
+            Text       = "Select a table to view:",
+            FontSize   = 16,
+            FontWeight = FontWeight.Medium,
+            Margin     = new Avalonia.Thickness(0, 0, 0, 8)
+        };
+
+        Button Btn(string label) => new Button
+        {
+            Content    = label,
+            Background = Brushes.SteelBlue,
+            Foreground = Brushes.White,
+            Padding    = new Avalonia.Thickness(10, 5)
+        };
+
+        var btnProducts       = Btn("Products");
+        var btnCategories     = Btn("Categories");
+        var btnPrices         = Btn("Prices");
+        var btnSpecifications = Btn("Specifications");
+        var btnSuppliers      = Btn("Suppliers");
+
+        btnProducts      .Click += (_, _) => ShowTable("products");
+        btnCategories    .Click += (_, _) => ShowTable("categories");
+        btnPrices        .Click += (_, _) => ShowTable("prices");
+        btnSpecifications.Click += (_, _) => ShowTable("specifications");
+        btnSuppliers     .Click += (_, _) => ShowTable("suppliers");
+
+        var btnRow = new StackPanel
+        {
+            Orientation = Avalonia.Layout.Orientation.Horizontal,
+            Spacing     = 10
+        };
+        btnRow.Children.Add(btnProducts);
+        btnRow.Children.Add(btnCategories);
+        btnRow.Children.Add(btnPrices);
+        btnRow.Children.Add(btnSpecifications);
+        btnRow.Children.Add(btnSuppliers);
+
+        var stack = new StackPanel { Spacing = 10 };
+        stack.Children.Add(header);
+        stack.Children.Add(btnRow);
+
+        //Giver plads til tabellen
+        var resultArea = new ContentControl { Name = "ResultArea" };
+        stack.Children.Add(resultArea);
+
+        //Gemmer resultArea ss ShowTable kan update den
+        _resultArea = resultArea;
+
+        MainDisplayArea.Content = stack;
+    }
+
+    
+    private ContentControl? _resultArea;
+
+    private void ShowTable(string tableName)
+    {
+        try
+        {
+            using var con = new NpgsqlConnection(ConnectionString);
+            con.Open();
+
+            using var cmd    = new NpgsqlCommand($"SELECT * FROM {tableName}", con);
+            using var reader = cmd.ExecuteReader();
+
+            //Bygger række liste ud fra kolonnerne
+            var columnNames = new List<string>();
+            for (int i = 0; i < reader.FieldCount; i++)
+                columnNames.Add(reader.GetName(i));
+
+            var rows = new List<Dictionary<string, object?>>();
+            while (reader.Read())
+            {
+                var row = new Dictionary<string, object?>();
+                foreach (var col in columnNames)
+                    row[col] = reader.IsDBNull(reader.GetOrdinal(col))
+                               ? null
+                               : reader.GetValue(reader.GetOrdinal(col));
+                rows.Add(row);
+            }
+
+            // Byg DataGrid kolonner så tabellerne fremvises. 
+            var grid = new Avalonia.Controls.DataGrid
+            {
+                AutoGenerateColumns = false,
+                IsReadOnly          = true,
+                ItemsSource         = rows,
+                MaxHeight           = 450,
+                HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto
+            };
+
+            foreach (var col in columnNames)
+            {
+                grid.Columns.Add(new Avalonia.Controls.DataGridTextColumn 
+                {
+                    Header  = col,
+                    Binding = new Avalonia.Data.Binding($"[{col}]"),
+                    Width   = DataGridLength.Auto
+                });
+            }
+
+            var rowCount = new TextBlock
+            {
+                Text   = $"{rows.Count} row(s) returned",
+                Margin = new Avalonia.Thickness(0, 6, 0, 0),
+                Foreground = Brushes.Gray
+            };
+
+            var panel = new StackPanel { Spacing = 4 };
+            panel.Children.Add(WrapInBorder(tableName.ToUpper(), grid));
+            panel.Children.Add(rowCount);
+
+            if (_resultArea != null)
+                _resultArea.Content = panel;
+            else
+                TableArea.Content = panel;
+        }
+        catch (Exception ex)
+        {
+            ShowError(ex);
+        }
+    }
+    
     public void OnUpdateClicked(object? sender, RoutedEventArgs e){}
     public void OnDeleteClicked(object? sender, RoutedEventArgs e){}
     
-    public void OnTriggerPaneClicked(object sender, RoutedEventArgs e)
+    public void OnTriggerPaneClicked(object? sender, RoutedEventArgs e)
     {
         Sidebar.IsPaneOpen = !Sidebar.IsPaneOpen;
     }

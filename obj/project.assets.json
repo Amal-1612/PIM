@@ -124,6 +124,22 @@
           }
         }
       },
+      "Avalonia.Controls.DataGrid/11.3.12": {
+        "type": "package",
+        "dependencies": {
+          "Avalonia": "11.3.12"
+        },
+        "compile": {
+          "lib/net8.0/Avalonia.Controls.DataGrid.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/Avalonia.Controls.DataGrid.dll": {
+            "related": ".xml"
+          }
+        }
+      },
       "Avalonia.Controls.WebView/11.4.0": {
         "type": "package",
         "dependencies": {
@@ -856,6 +872,25 @@
         "lib/netstandard2.0/Avalonia.Controls.ColorPicker.xml"
       ]
     },
+    "Avalonia.Controls.DataGrid/11.3.12": {
+      "sha512": "9zlVkd23gaFtJwi4n7JaKnGdCSkD1fuiRdflzfkLoVXxHKQ2pTOcsUB26rAs7uMTCRvvte8OPwbsK8otA1wNPg==",
+      "type": "package",
+      "path": "avalonia.controls.datagrid/11.3.12",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "avalonia.controls.datagrid.11.3.12.nupkg.sha512",
+        "avalonia.controls.datagrid.nuspec",
+        "lib/net6.0/Avalonia.Controls.DataGrid.dll",
+        "lib/net6.0/Avalonia.Controls.DataGrid.xml",
+        "lib/net8.0/Avalonia.Controls.DataGrid.dll",
+        "lib/net8.0/Avalonia.Controls.DataGrid.xml",
+        "lib/netstandard2.0/Avalonia.Controls.DataGrid.dll",
+        "lib/netstandard2.0/Avalonia.Controls.DataGrid.xml",
+        "readme.md"
+      ]
+    },
     "Avalonia.Controls.WebView/11.4.0": {
       "sha512": "I5kp72dYKFwkqcW3xy+t26HVPJdr/tIufKjgzwpL2G77XZzsuX03yUH1iIb1DeM+nWaqALzr6/dpwUryjKLElQ==",
       "type": "package",
@@ -1575,6 +1610,7 @@
   "projectFileDependencyGroups": {
     "net10.0": [
       "Avalonia >= 11.3.12",
+      "Avalonia.Controls.DataGrid >= 11.3.12",
       "Avalonia.Controls.WebView >= 11.4.0",
       "Avalonia.Desktop >= 11.3.12",
       "Avalonia.Diagnostics >= 11.3.12",
@@ -1584,19 +1620,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\amalh\\.nuget\\packages\\": {}
+    "C:\\Users\\C\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\amalh\\Desktop\\Universitet\\2semester\\VOP\\t4g3_pim\\T4G3_PIM.csproj",
+      "projectUniqueName": "C:\\Users\\C\\Desktop\\PIM\\t4g3_pim\\T4G3_PIM.csproj",
       "projectName": "T4G3_PIM",
-      "projectPath": "C:\\Users\\amalh\\Desktop\\Universitet\\2semester\\VOP\\t4g3_pim\\T4G3_PIM.csproj",
-      "packagesPath": "C:\\Users\\amalh\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\amalh\\Desktop\\Universitet\\2semester\\VOP\\t4g3_pim\\obj\\",
+      "projectPath": "C:\\Users\\C\\Desktop\\PIM\\t4g3_pim\\T4G3_PIM.csproj",
+      "packagesPath": "C:\\Users\\C\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\C\\Desktop\\PIM\\t4g3_pim\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\amalh\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\C\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
@@ -1620,13 +1656,17 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.100"
+      "SdkAnalysisLevel": "10.0.200"
     },
     "frameworks": {
       "net10.0": {
         "targetAlias": "net10.0",
         "dependencies": {
           "Avalonia": {
+            "target": "Package",
+            "version": "[11.3.12, )"
+          },
+          "Avalonia.Controls.DataGrid": {
             "target": "Package",
             "version": "[11.3.12, )"
           },
@@ -1671,7 +1711,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.102/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.202/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",
