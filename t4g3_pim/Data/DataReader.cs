@@ -5,7 +5,6 @@ about products from the database.
 using Npgsql;
 using T4G3_PIM.Domain;
 using System.Collections.Generic;
-
 namespace T4G3_PIM.Data;
 
 public class DataReader
@@ -17,90 +16,76 @@ public class DataReader
         _dbConn = new DatabaseConnection();
     }
 
-    public Product GetProduct(int productID)
+    public Product? GetProduct(int productID)
     {
         string query = "SELECT * FROM products WHERE id = @id";
 
-        NpgsqlConnection conn = _dbConn.GetConnection();
+        using NpgsqlConnection conn = _dbConn.GetConnection();
+        using NpgsqlCommand command = new(query, conn);
 
-        using (conn)
+        command.Parameters.AddWithValue("@id", productID);
+
+        using NpgsqlDataReader reader = command.ExecuteReader();
+
+        if (!reader.Read()) return null;
+
+        return new Product
         {
-            NpgsqlCommand command = new(query, conn);
-
-            command.Parameters.AddWithValue("@id", productID);
-
-            NpgsqlDataReader reader = command.ExecuteReader();
-
-            reader.Read();
-
-            Product product = new Product
-            {
-                ID = reader.GetInt32(reader.GetOrdinal("id")),
-                Name = reader.GetString(reader.GetOrdinal("name")),
-                Category = GetCategory(reader.GetInt32(reader.GetOrdinal("category_id")))
-            };
-
-            return product;
-        }
+            ID       = reader.GetInt32(reader.GetOrdinal("id")),
+            Name     = reader.GetString(reader.GetOrdinal("name")),
+            Category = GetCategory(reader.GetInt32(reader.GetOrdinal("category_id")))
+        };
     }
 
     public List<Product> GetAllProducts()
     {
-        List<Product> products = [];
+        var products = new List<Product>();
 
         string query = "SELECT * FROM products";
 
-        NpgsqlConnection conn = _dbConn.GetConnection();
+        using NpgsqlConnection conn = _dbConn.GetConnection();
+        using NpgsqlCommand command = new(query, conn);
+        using NpgsqlDataReader reader = command.ExecuteReader();
 
-        using (conn)
+        while (reader.Read())
         {
-            NpgsqlCommand command = new(query, conn);
-
-            NpgsqlDataReader reader = command.ExecuteReader();
-
-            while (reader.Read())
+            products.Add(new Product
             {
-                Product product = new Product
-                {
-                    ID = reader.GetInt32(reader.GetOrdinal("id")),
-                    Name = reader.GetString(reader.GetOrdinal("name")),
-                    Category = GetCategory(reader.GetInt32(reader.GetOrdinal("category_id")))
-                };
-
-                products.Add(product);
-            }
+                ID       = reader.GetInt32(reader.GetOrdinal("id")),
+                Name     = reader.GetString(reader.GetOrdinal("name")),
+                Category = GetCategory(reader.GetInt32(reader.GetOrdinal("category_id")))
+            });
         }
 
         return products;
     }
 
-    public List<Product> GetProductsFromCategory(string name)
+    // FIX: was filtering on products.name instead of categories.name
+    public List<Product> GetProductsFromCategory(string categoryName)
     {
-        List<Product> products = [];
+        var products = new List<Product>();
 
-        string query = "SELECT * FROM products WHERE name = @name";
+        string query = @"
+            SELECT p.id, p.name, p.category_id
+            FROM products p
+            JOIN categories c ON c.id = p.category_id
+            WHERE c.name = @name";
 
-        NpgsqlConnection conn = _dbConn.GetConnection();
+        using NpgsqlConnection conn = _dbConn.GetConnection();
+        using NpgsqlCommand command = new(query, conn);
 
-        using (conn)
+        command.Parameters.AddWithValue("@name", categoryName);
+
+        using NpgsqlDataReader reader = command.ExecuteReader();
+
+        while (reader.Read())
         {
-            NpgsqlCommand command = new(query, conn);
-
-            command.Parameters.AddWithValue("@name", name);
-
-            NpgsqlDataReader reader = command.ExecuteReader();
-
-            while (reader.Read())
+            products.Add(new Product
             {
-                Product product = new Product
-                {
-                    ID = reader.GetInt32(reader.GetOrdinal("id")),
-                    Name = reader.GetString(reader.GetOrdinal("name")),
-                    Category = GetCategory(reader.GetInt32(reader.GetOrdinal("category_id")))
-                };
-
-                products.Add(product);
-            }
+                ID       = reader.GetInt32(reader.GetOrdinal("id")),
+                Name     = reader.GetString(reader.GetOrdinal("name")),
+                Category = GetCategory(reader.GetInt32(reader.GetOrdinal("category_id")))
+            });
         }
 
         return products;
@@ -108,81 +93,71 @@ public class DataReader
 
     public List<Product> GetProductsPriceRange(int from, int to)
     {
-        List<Product> products = [];
+        var products = new List<Product>();
 
-        string query = "SELECT product_id FROM prices WHERE value >= @from AND value <= @to";
+        string query = @"
+            SELECT DISTINCT p.id, p.name, p.category_id
+            FROM products p
+            JOIN prices pr ON pr.product_id = p.id
+            WHERE pr.value >= @from AND pr.value <= @to";
 
-        NpgsqlConnection conn = _dbConn.GetConnection();
+        using NpgsqlConnection conn = _dbConn.GetConnection();
+        using NpgsqlCommand command = new(query, conn);
 
-        using (conn)
+        command.Parameters.AddWithValue("@from", from);
+        command.Parameters.AddWithValue("@to", to);
+
+        using NpgsqlDataReader reader = command.ExecuteReader();
+
+        while (reader.Read())
         {
-            NpgsqlCommand command = new(query, conn);
-
-            command.Parameters.AddWithValue("@from", from);
-            command.Parameters.AddWithValue("@to", to);
-
-            NpgsqlDataReader reader = command.ExecuteReader();
-
-            while (reader.Read())
+            products.Add(new Product
             {
-                Product product = GetProduct(reader.GetInt32(reader.GetOrdinal("product_id")));
-
-                products.Add(product);
-            }
+                ID       = reader.GetInt32(reader.GetOrdinal("id")),
+                Name     = reader.GetString(reader.GetOrdinal("name")),
+                Category = GetCategory(reader.GetInt32(reader.GetOrdinal("category_id")))
+            });
         }
 
         return products;
     }
 
-    public Category GetCategory(int id)
+    public Category? GetCategory(int id)
     {
         string query = "SELECT * FROM categories WHERE id = @id";
 
-        NpgsqlConnection conn = _dbConn.GetConnection();
+        using NpgsqlConnection conn = _dbConn.GetConnection();
+        using NpgsqlCommand command = new(query, conn);
 
-        using (conn)
+        command.Parameters.AddWithValue("@id", id);
+
+        using NpgsqlDataReader reader = command.ExecuteReader();
+
+        if (!reader.Read()) return null;
+
+        return new Category
         {
-            NpgsqlCommand command = new(query, conn);
-
-            command.Parameters.AddWithValue("@id", id);
-
-            NpgsqlDataReader reader = command.ExecuteReader();
-
-            reader.Read();
-
-            Category category = new Category
-            {
-                ID = reader.GetInt32(reader.GetOrdinal("id")),
-                Name = reader.GetString(reader.GetOrdinal("name")),
-                Description = reader.GetString(reader.GetOrdinal("description"))
-            };
-
-            return category;
-        }
+            ID          = reader.GetInt32(reader.GetOrdinal("id")),
+            Name        = reader.GetString(reader.GetOrdinal("name")),
+            Description = reader.IsDBNull(reader.GetOrdinal("description"))
+                          ? string.Empty
+                          : reader.GetString(reader.GetOrdinal("description"))
+        };
     }
 
     public List<string> GetCategoryNames()
     {
-        List<string> names = [];
+        var names = new List<string>();
 
         string query = "SELECT name FROM categories";
 
-        NpgsqlConnection conn = _dbConn.GetConnection();
+        using NpgsqlConnection conn = _dbConn.GetConnection();
+        using NpgsqlCommand command = new(query, conn);
+        using NpgsqlDataReader reader = command.ExecuteReader();
 
-        using (conn)
-        {
-            NpgsqlCommand command = new(query, conn);
+        while (reader.Read())
+            names.Add(reader.GetString(reader.GetOrdinal("name")));
 
-            NpgsqlDataReader reader = command.ExecuteReader();
-
-            while (reader.Read())
-            {
-                string name = reader.GetString(reader.GetOrdinal("name"));
-
-                names.Add(name);
-            }
-
-            return names;
-        }
+        return names;
     }
 }
