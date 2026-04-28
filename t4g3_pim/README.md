@@ -99,3 +99,6 @@ write "docker-compose up" in terminal to install init.sql.
 ## Initialize DB
 docker-compose up -d
 docker-compose down -v   # rerun if you change init.sql
+
+## Datagrid (AVALONIA package - if you get datagrid error):
+Write "dotnet add package Avalonia.Controls.DataGrid" to add the package. 
