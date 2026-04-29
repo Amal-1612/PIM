@@ -1,3 +1,4 @@
+using System;
 using Npgsql;
 using T4G3_PIM.Domain;
 
@@ -25,6 +26,38 @@ public class DataWriter
             command.Parameters.AddWithValue("@name", product.Name);
 
             return command.ExecuteNonQuery() > 0;
+        }
+    }
+
+    public void UpdateProduct(Product product)
+    {
+        string query = "UPDATE Products SET name=@name, category_id = @catId WHERE id=@id";
+        NpgsqlConnection conn = _dbConn.GetConnection();
+
+        try
+        {
+            if (conn.State == System.Data.ConnectionState.Closed)
+            {
+                conn.Open();
+            }
+
+            using (NpgsqlCommand command = new NpgsqlCommand(query, conn))
+            {
+                command.Parameters.AddWithValue("@name", product.Name);
+                command.Parameters.AddWithValue("@catId", product.Category.ID);
+                command.Parameters.AddWithValue("@id", product.ID);
+
+                int rowsAffected = command.ExecuteNonQuery();
+                Console.WriteLine($"Success: {rowsAffected} rows updated.");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Database error: {ex.Message}");
+        }
+        finally
+        {
+            conn.Close();
         }
     }
 }

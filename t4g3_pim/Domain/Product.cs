@@ -1,4 +1,5 @@
-using System.ComponentModel;
+using System;
+using T4G3_PIM.Data;
 
 namespace T4G3_PIM.Domain;
 
@@ -7,4 +8,29 @@ public class Product
     public int ID { get; set; }
     public string Name { get; set; }
     public Category Category { get; set; }
+    
+    
+    public static Product? RetriveProductFromDb(string id)
+    {
+        try
+        {
+            int Id = int.Parse(id);
+            DataReader reader = new();
+            
+            return reader.GetProduct(Id);
+        }
+        catch(FormatException e)
+        {
+            Console.Error.WriteLine($"ID was formatted wrong: {e.Message}");
+        }
+
+        return null;
+    }
+
+    public static void SaveProductToDb(Product product)
+    {
+        T4G3_PIM.Data.DataWriter writer = new();
+        writer.UpdateProduct(product);
+    }
+    
 }

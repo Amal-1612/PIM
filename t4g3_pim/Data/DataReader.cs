@@ -2,6 +2,7 @@
 about products from the database.
  */
 
+using System;
 using Npgsql;
 using T4G3_PIM.Domain;
 using System.Collections.Generic;
@@ -17,7 +18,7 @@ public class DataReader
         _dbConn = new DatabaseConnection();
     }
 
-    public Product GetProduct(int productID)
+  /*  public Product GetProduct(int productID)
     {
         string query = "SELECT * FROM products WHERE id = @id";
 
@@ -42,9 +43,9 @@ public class DataReader
 
             return product;
         }
-    }
+    } 
 
-    public List<Product> GetAllProducts()
+    /*public List<Product> GetAllProducts()
     {
         List<Product> products = [];
 
@@ -72,6 +73,45 @@ public class DataReader
         }
 
         return products;
+    }*/
+
+    public Product? GetProduct(int productID)
+    {
+        string query = "SELECT * FROM products WHERE id = @id";
+        NpgsqlConnection conn = _dbConn.GetConnection();
+
+        try
+        {
+            if (conn.State != System.Data.ConnectionState.Open)
+                conn.Open();
+
+            using (NpgsqlCommand command = new(query, conn))
+            {
+                command.Parameters.AddWithValue("@id", productID);
+
+                using (NpgsqlDataReader reader = command.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        return new Product
+                        {
+                            ID = reader.GetInt32(reader.GetOrdinal("id")),
+                            Name = reader.GetString(reader.GetOrdinal("name")),
+                            Category = GetCategory(reader.GetInt32(reader.GetOrdinal("category_id")))
+                        };
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Database error:{ex.Message }");
+        }
+        finally
+        {
+            conn.Close();
+        }
+        return null;
     }
 
     public List<Product> GetProductsFromCategory(string name)
