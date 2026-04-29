@@ -98,4 +98,15 @@ write "docker-compose up" in terminal to install init.sql.
 
 ## Initialize DB
 docker-compose up -d
-docker-compose down -v   # rerun if you change init.sql
+docker-compose down -v   (only write this if --> rerun if you change init.sql)
+
+Load schema:
+(GitBash and Linux) --> "docker exec -i pim-db psql -U pim -d pim_db < init.sql"
+(Windows powershell) --> "Get-Content init.sql | docker exec -i pim-db psql -U pim -d pim_db"
+
+Load seed data:
+(GitBash and Linux) --> "docker exec -i pim-db psql -U pim -d pim_db < seed.sql"
+(Windows powershell) --> "Get-Content seed.sql | docker exec -i pim-db psql -U pim -d pim_db"
+
+## Datagrid (AVALONIA package - if you get datagrid error):
+Write "dotnet add package Avalonia.Controls.DataGrid" to add the package. 

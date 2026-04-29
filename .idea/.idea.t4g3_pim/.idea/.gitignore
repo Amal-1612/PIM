@@ -1,11 +1,11 @@
-# Default ignored files
+﻿# Default ignored files
 /shelf/
 /workspace.xml
 # Rider ignored files
 /contentModel.xml
-/.idea.t4g3_pim.iml
-/projectSettingsUpdater.xml
 /modules.xml
+/projectSettingsUpdater.xml
+/.idea.t4g3_pim.iml
 # Ignored default folder with query files
 /queries/
 # Datasource local storage ignored files
