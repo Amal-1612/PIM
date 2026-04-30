@@ -12,7 +12,6 @@ namespace T4G3_PIM.presentation;
 
 public partial class MainWindow : Window
 { 
-    private TextBox DeleteProductBox = new TextBox { Watermark = "Product name" };
     private TextBox nameBox = new TextBox { Watermark = "Name" };
     private TextBox priceBox = new TextBox { Watermark = "Price" };
     private TextBox descBox = new TextBox { Watermark = "Description" };
@@ -251,6 +250,8 @@ public partial class MainWindow : Window
     public void OnUpdateClicked(object? sender, RoutedEventArgs e){}
     public void OnDeleteClicked(object? sender, RoutedEventArgs e)
     {
+        TextBox DeleteProductBox = new TextBox { Watermark = "Product name" };
+
         var stack = new StackPanel { Spacing = 10, Margin = new Avalonia.Thickness(20) };
 
         stack.Children.Add(new TextBlock
@@ -269,14 +270,17 @@ public partial class MainWindow : Window
             Foreground=Avalonia.Media.Brushes.White
         };
 
-        deleteButton.Click += OnDeleteFromDb;
+        deleteButton.Click += async (_, _) =>
+        {
+            await OnDeleteFromDb(DeleteProductBox.Text);
+        };
 
         stack.Children.Add(deleteButton);
 
         MainDisplayArea.Content = stack;
     }
 
-    public async void OnDeleteFromDb(object? sender, RoutedEventArgs e)
+    public async Task OnDeleteFromDb(string? name)
     {
         try
         {
@@ -288,7 +292,7 @@ public partial class MainWindow : Window
             string sql = "DELETE FROM products WHERE name = @name";
 
             using var cmd = new NpgsqlCommand(sql, con);
-            cmd.Parameters.AddWithValue("name", DeleteProductBox.Text ?? "");
+            cmd.Parameters.AddWithValue("name", name ?? "");
 
             int counter = await cmd.ExecuteNonQueryAsync();
 
