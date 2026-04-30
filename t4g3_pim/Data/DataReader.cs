@@ -2,6 +2,7 @@
 about products from the database.
  */
 
+using System;
 using Npgsql;
 using T4G3_PIM.Domain;
 using System.Collections.Generic;
@@ -16,48 +17,44 @@ public class DataReader
         _dbConn = new DatabaseConnection();
     }
 
+    
     public Product? GetProduct(int productID)
     {
         string query = "SELECT * FROM products WHERE id = @id";
+        NpgsqlConnection conn = _dbConn.GetConnection();
 
-        using NpgsqlConnection conn = _dbConn.GetConnection();
-        using NpgsqlCommand command = new(query, conn);
-
-        command.Parameters.AddWithValue("@id", productID);
-
-        using NpgsqlDataReader reader = command.ExecuteReader();
-
-        if (!reader.Read()) return null;
-
-        return new Product
+        try
         {
-            ID       = reader.GetInt32(reader.GetOrdinal("id")),
-            Name     = reader.GetString(reader.GetOrdinal("name")),
-            Category = GetCategory(reader.GetInt32(reader.GetOrdinal("category_id")))
-        };
-    }
+            if (conn.State != System.Data.ConnectionState.Open)
+                conn.Open();
 
-    public List<Product> GetAllProducts()
-    {
-        var products = new List<Product>();
-
-        string query = "SELECT * FROM products";
-
-        using NpgsqlConnection conn = _dbConn.GetConnection();
-        using NpgsqlCommand command = new(query, conn);
-        using NpgsqlDataReader reader = command.ExecuteReader();
-
-        while (reader.Read())
-        {
-            products.Add(new Product
+            using (NpgsqlCommand command = new(query, conn))
             {
-                ID       = reader.GetInt32(reader.GetOrdinal("id")),
-                Name     = reader.GetString(reader.GetOrdinal("name")),
-                Category = GetCategory(reader.GetInt32(reader.GetOrdinal("category_id")))
-            });
-        }
+                command.Parameters.AddWithValue("@id", productID);
 
-        return products;
+                using (NpgsqlDataReader reader = command.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        return new Product
+                        {
+                            ID = reader.GetInt32(reader.GetOrdinal("id")),
+                            Name = reader.GetString(reader.GetOrdinal("name")),
+                            Category = GetCategory(reader.GetInt32(reader.GetOrdinal("category_id")))
+                        };
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Database error:{ex.Message }");
+        }
+        finally
+        {
+            conn.Close();
+        }
+        return null;
     }
 
     // FIX: was filtering on products.name instead of categories.name

@@ -1,3 +1,4 @@
+
 --Tabel 2 (categories):
 CREATE TABLE categories (
                             id SERIAL PRIMARY KEY,

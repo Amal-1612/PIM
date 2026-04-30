@@ -15,7 +15,8 @@ public class DatabaseConnection
     public DatabaseConnection()
     {
         _connectionString = $"Host={_host};Port={_port};Database={_database};" +
-                            $"Username={_username};Password={_password}";
+                            $"Username={_username};Password={_password};" +
+                            $"Trust Server Certificate=true;"; 
     }
 
     // Create, open and return new connection.
