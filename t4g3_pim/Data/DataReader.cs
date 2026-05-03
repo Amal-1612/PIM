@@ -198,4 +198,83 @@ public class DataReader
 
         return names;
     }
+    
+    //Har tilføjet GetCategories, GetPrices, GetSpecifications & GetSuppliers til søgning:
+
+    public List<Category> GetCategories()
+    {
+        var list = new List<Category>();
+        using NpgsqlConnection conn = _dbConn.GetConnection();
+        using NpgsqlCommand command = new("SELECT * FROM categories", conn);
+        using NpgsqlDataReader reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            list.Add(new Category
+            {
+                ID = reader.GetInt32(reader.GetOrdinal("id")),
+                Name = reader.GetString(reader.GetOrdinal("name")),
+                Description = reader.IsDBNull(reader.GetOrdinal("description"))
+                    ? string.Empty
+                    : reader.GetString(reader.GetOrdinal("description"))
+            });
+        }
+        return list;
+    }
+
+    public List<Prices> GetPrices()
+    {
+        var list = new List<Prices>();
+        using NpgsqlConnection conn = _dbConn.GetConnection();
+        using NpgsqlCommand command = new("SELECT * FROM categories", conn);
+        using NpgsqlDataReader reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            list.Add(new Prices
+            {
+                ID        = reader.GetInt32(reader.GetOrdinal("id")),
+                ProductID = reader.GetInt32(reader.GetOrdinal("product_id")),
+                Value     = reader.GetDecimal(reader.GetOrdinal("value"))
+            });
+        }
+        return list;
+    }
+
+    public List<Specifications> GetSpecifications()
+    {
+        var list = new List<Specifications>();
+        using NpgsqlConnection conn = _dbConn.GetConnection();
+        using NpgsqlCommand command = new("SELECT * FROM specifications", conn);
+        using NpgsqlDataReader reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            list.Add(new Specifications
+            {
+                ID        = reader.GetInt32(reader.GetOrdinal("id")),
+                ProductID = reader.GetInt32(reader.GetOrdinal("product_id")),
+                Key       = reader.GetString(reader.GetOrdinal("specification_key")),
+                Value     = reader.GetString(reader.GetOrdinal("value"))
+            });
+        }
+        return list;
+    }
+
+    public List<Suppliers> GetSuppliers()
+    {
+        var list = new List<Suppliers>();
+        using NpgsqlConnection conn = _dbConn.GetConnection();
+        using NpgsqlCommand command = new("SELECT * FROM suppliers", conn);
+        using NpgsqlDataReader reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            list.Add(new Suppliers
+            {
+                ID    = reader.GetInt32(reader.GetOrdinal("id")),
+                Name  = reader.GetString(reader.GetOrdinal("name")),
+                Phone = reader.IsDBNull(reader.GetOrdinal("phone"))
+                    ? string.Empty
+                    : reader.GetString(reader.GetOrdinal("phone"))
+            });
+        }
+        return list;
+    }
 }
