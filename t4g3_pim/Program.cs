@@ -1,5 +1,6 @@
 ﻿using Avalonia;
 using System;
+using T4G3_PIM.Data;
 
 namespace t4g3_pim;
 
@@ -11,6 +12,7 @@ class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        new DatabaseInitializer().Run();
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
     
