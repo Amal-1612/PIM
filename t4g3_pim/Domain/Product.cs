@@ -3,13 +3,23 @@ using T4G3_PIM.Data;
 
 namespace T4G3_PIM.Domain;
 
-public class Product
+public class Product: IFilterable
 {
     public int ID { get; set; }
     public string Name { get; set; }
     public Category Category { get; set; }
-    
-    
+
+    public string[] GetFilterFields()
+    {
+        return new string[]
+        {
+            ID.ToString(), 
+            Name, 
+            Category?.Name
+        };
+    }
+
+
     public static Product? RetriveProductFromDb(string id)
     {
         try

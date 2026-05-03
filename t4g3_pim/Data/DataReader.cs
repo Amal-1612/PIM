@@ -17,7 +17,7 @@ public class DataReader
         _dbConn = new DatabaseConnection();
     }
 
-    
+    //For one product
     public Product? GetProduct(int productID)
     {
         string query = "SELECT * FROM products WHERE id = @id";
@@ -56,6 +56,47 @@ public class DataReader
         }
         return null;
     }
+    
+    //Multiple products (Tilføjet 03/05/26):
+    public List<Product> GetProducts()
+    {
+        var products = new List<Product>();
+        
+        string query = "SELECT * FROM products";
+        using NpgsqlConnection conn = _dbConn.GetConnection();
+
+        try
+        {
+            if (conn.State != System.Data.ConnectionState.Open)
+                conn.Open();
+            
+            using (NpgsqlCommand command = new(query, conn))
+            using (NpgsqlDataReader reader = command.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    products.Add(new Product
+                    {
+                        ID = reader.GetInt32(reader.GetOrdinal("id")),
+                        Name = reader.GetString(reader.GetOrdinal("name")),
+                        Category = GetCategory(reader.GetInt32(reader.GetOrdinal("category_id")))
+                    });
+                }
+            }
+        }
+        
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Database error:{ex.Message }");
+        }
+        finally
+        {
+            conn.Close();
+        }
+
+        return products;
+    }
+    
 
     // FIX: was filtering on products.name instead of categories.name
     public List<Product> GetProductsFromCategory(string categoryName)

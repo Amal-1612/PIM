@@ -1,3 +1,5 @@
+using T4G3_PIM.t4g3_pim.presentation;
+
 namespace T4G3_PIM.presentation;
 using System;
 using System.Collections.Generic;
@@ -209,6 +211,21 @@ public partial class MainWindow : Window
         btnPrices        .Click += (_, _) => ShowTable("prices");
         btnSpecifications.Click += (_, _) => ShowTable("specifications");
         btnSuppliers     .Click += (_, _) => ShowTable("suppliers");
+        
+        //Added new search button:
+
+        var btnReadView = new Button
+        {
+            Content = "Search for product",
+            Background = Brushes.SteelBlue,
+            Foreground = Brushes.White,
+            Padding = new Avalonia.Thickness(10, 5)
+        };
+
+        btnReadView.Click += (_, _) =>
+        {
+            TableArea.Content = new READProductsView(); //Den her linje bruger READProductsView
+        };
 
         var btnRow = new StackPanel
         {
@@ -220,6 +237,9 @@ public partial class MainWindow : Window
         btnRow.Children.Add(btnPrices);
         btnRow.Children.Add(btnSpecifications);
         btnRow.Children.Add(btnSuppliers);
+        
+        //Tilføj "search" knap:
+        btnRow.Children.Add(btnReadView);
 
         var stack = new StackPanel { Spacing = 10 };
         stack.Children.Add(header);
