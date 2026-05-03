@@ -1,0 +1,50 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="T4G3_PIM.t4g3_pim.presentation.READProductsView">
+
+    <StackPanel Spacing="10" Margin="10">
+        
+        <!-- Tilføjet de 5 knapper til "READ" -->
+        <StackPanel Orientation="Horizontal" Margin="10">
+            <Button x:Name= "BtnProducts"  
+                    Content = "Products"
+                    Background="SteelBlue"
+                    Foreground="White"
+                    Padding="10,5"></Button>
+            
+            <Button x:Name ="BtnCategories"
+                    Content="Categories"
+                    Background="SteelBlue"
+                    Foreground="White"
+                    Padding="10,5"></Button>
+            
+            <Button x:Name ="BtnPrices"
+                    Content="Prices"
+                    Background="SteelBlue"
+                    Foreground="White"
+                    Padding="10,5"></Button>
+            
+            <Button x:Name ="BtnSpecifications"
+                    Content = "Specifications"
+                    Background="SteelBlue"
+                    Foreground="White"
+                    Padding="10,5"></Button>
+                
+                
+            <Button x:Name ="BtnSuppliers"
+                    Content = "Suppliers"
+                    Background="SteelBlue"
+                    Foreground="White"
+                    Padding="10,5"></Button>
+        </StackPanel>
+        
+        <!-- Search -->
+        <TextBox x:Name ="SearchBox" 
+                 Watermark="Search..."></TextBox>
+        
+        <!-- Resultater -->
+        <ContentControl x:Name = "ResultArea"></ContentControl>
+        
+    </StackPanel>
+
+</UserControl>

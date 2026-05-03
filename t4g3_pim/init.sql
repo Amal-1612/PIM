@@ -1,12 +1,12 @@
 
---Tabel 2 (categories):
+--Tabel 1 (categories):
 CREATE TABLE categories (
                             id SERIAL PRIMARY KEY,
                             name        VARCHAR(255) NOT NULL UNIQUE,
                             description TEXT
 );
 
---Tabel 1 (products):
+--Tabel 2 (products):
 CREATE TABLE products(
                          id SERIAL PRIMARY KEY,
                          name VARCHAR (255) NOT NULL,

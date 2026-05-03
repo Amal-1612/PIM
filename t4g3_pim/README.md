@@ -97,6 +97,8 @@ If you have run out of energy or time for your project, put a note at the top of
 write "docker-compose up" in terminal to install init.sql. 
 
 ## Initialize DB
+
+(If you can't find docker-compose.yml, write this line:) cd C:\Users\C\Desktop\PIM\t4g3_pim\t4g3_pim
 docker-compose up -d
 docker-compose down -v   (only write this if --> rerun if you change init.sql)
 

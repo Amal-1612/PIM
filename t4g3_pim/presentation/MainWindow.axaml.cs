@@ -1,3 +1,5 @@
+using T4G3_PIM.t4g3_pim.presentation;
+
 namespace T4G3_PIM.presentation;
 using System;
 using System.Collections.Generic;
@@ -179,62 +181,12 @@ public partial class MainWindow : Window
 
     public void OnReadClicked(object? sender, RoutedEventArgs e)
     {
-        // Fjerner tidligere resultater
-        TableArea.Content = null;
+       //Tidligere knapper er flyttet over til READProductsView i stedet:
 
-        var header = new TextBlock
-        {
-            Text       = "Select a table to view:",
-            FontSize   = 16,
-            FontWeight = FontWeight.Medium,
-            Margin     = new Avalonia.Thickness(0, 0, 0, 8)
-        };
+       TableArea.Content = null;
+       MainDisplayArea.Content = new READProductsView();
 
-        Button Btn(string label) => new Button
-        {
-            Content    = label,
-            Background = Brushes.SteelBlue,
-            Foreground = Brushes.White,
-            Padding    = new Avalonia.Thickness(10, 5)
-        };
-
-        var btnProducts       = Btn("Products");
-        var btnCategories     = Btn("Categories");
-        var btnPrices         = Btn("Prices");
-        var btnSpecifications = Btn("Specifications");
-        var btnSuppliers      = Btn("Suppliers");
-
-        btnProducts      .Click += (_, _) => ShowTable("products");
-        btnCategories    .Click += (_, _) => ShowTable("categories");
-        btnPrices        .Click += (_, _) => ShowTable("prices");
-        btnSpecifications.Click += (_, _) => ShowTable("specifications");
-        btnSuppliers     .Click += (_, _) => ShowTable("suppliers");
-
-        var btnRow = new StackPanel
-        {
-            Orientation = Avalonia.Layout.Orientation.Horizontal,
-            Spacing     = 10
-        };
-        btnRow.Children.Add(btnProducts);
-        btnRow.Children.Add(btnCategories);
-        btnRow.Children.Add(btnPrices);
-        btnRow.Children.Add(btnSpecifications);
-        btnRow.Children.Add(btnSuppliers);
-
-        var stack = new StackPanel { Spacing = 10 };
-        stack.Children.Add(header);
-        stack.Children.Add(btnRow);
-
-        //Giver plads til tabellen
-        var resultArea = new ContentControl { Name = "ResultArea" };
-        stack.Children.Add(resultArea);
-
-        //Gemmer resultArea ss ShowTable kan update den
-        _resultArea = resultArea;
-
-        MainDisplayArea.Content = stack;
     }
-
     
     private ContentControl? _resultArea;
 
