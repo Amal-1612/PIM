@@ -22,7 +22,7 @@ public partial class READProductsView : UserControl
 
     private IEnumerable<IFilterable> _activeData;
 
-    private string _activeData; 
+    private string _activeType; 
     
     public READProductsView()
     {
@@ -34,11 +34,11 @@ public partial class READProductsView : UserControl
         _specifications = _dataReader.GetSpecifications();
         _suppliers = _dataReader.GetSuppliers();
         
-        BtnProducts.Click += (_, _) =>       {_activeData = "products";              Show(_products);};
-        BtnCategories.Click += (_, _) =>     {_activeData = "categories";            Show(_categories); };
-        BtnPrices.Click += (_, _) =>         {_activeData = "prices";                Show(_prices); };
-        BtnSpecifications.Click += (_, _) => {_activeData = "specifications";        Show(_specifications);}; 
-        BtnSuppliers.Click += (_, _) =>      {_activeData = "suppliers";             Show(_suppliers);};
+        BtnProducts.Click += (_, _) =>       {_activeType = "products";              Show(_products);};
+        BtnCategories.Click += (_, _) =>     {_activeType = "categories";            Show(_categories); };
+        BtnPrices.Click += (_, _) =>         {_activeType = "prices";                Show(_prices); };
+        BtnSpecifications.Click += (_, _) => {_activeType = "specifications";        Show(_specifications);}; 
+        BtnSuppliers.Click += (_, _) =>      {_activeType = "suppliers";             Show(_suppliers);};
 
         SearchBox.TextChanged += (_, _) =>
         {
@@ -46,7 +46,7 @@ public partial class READProductsView : UserControl
                 Render(_filterService.Filter(_activeData, SearchBox.Text ?? ""));
         };
         
-        _activeData = "products";
+        _activeType = "products";
         Show(_products);
     }
 

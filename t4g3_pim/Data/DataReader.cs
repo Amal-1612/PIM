@@ -225,7 +225,7 @@ public class DataReader
     {
         var list = new List<Prices>();
         using NpgsqlConnection conn = _dbConn.GetConnection();
-        using NpgsqlCommand command = new("SELECT * FROM categories", conn);
+        using NpgsqlCommand command = new("SELECT * FROM prices", conn);
         using NpgsqlDataReader reader = command.ExecuteReader();
         while (reader.Read())
         {
