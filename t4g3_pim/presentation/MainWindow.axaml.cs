@@ -44,6 +44,12 @@ public partial class MainWindow : Window
 
     public void OnCreateClicked(object? sender, RoutedEventArgs e)
     {
+        //Fix for crash
+        (nameBox.Parent as Panel)?.Children.Remove(nameBox);
+        (priceBox.Parent as Panel)?.Children.Remove(priceBox);
+        (descBox.Parent as Panel)?.Children.Remove(descBox);
+        (catBox.Parent as Panel)?.Children.Remove(catBox);
+        
         var stack = new StackPanel { Spacing = 10, Margin = new Avalonia.Thickness(20) };
         
         stack.Children.Add(new TextBlock{Text="Add New Product", FontSize=20, FontWeight=Avalonia.Media.FontWeight.Bold});
