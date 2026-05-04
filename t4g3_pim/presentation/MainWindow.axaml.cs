@@ -20,7 +20,7 @@ public partial class MainWindow : Window
     private TextBox priceBox = new TextBox { Watermark = "Price" };
     private TextBox descBox = new TextBox { Watermark = "Description" };
     private TextBox catBox = new TextBox { Watermark = "Category" };
-    
+
     // 1. Forbindelses-strengen (Login til Docker)
     private readonly string ConnectionString = "Host=localhost;Port=5433;Username=pim;Password=pim;Database=pim_db";
     
@@ -70,7 +70,18 @@ public partial class MainWindow : Window
     
     //metode som virker til at gemme
     public async void OnSaveToDb(object? sender, RoutedEventArgs e)
-    {
+    { 
+        //Checks if the attributes are filled out
+        if (string.IsNullOrWhiteSpace(nameBox.Text) ||
+            string.IsNullOrWhiteSpace(priceBox.Text) ||
+            string.IsNullOrWhiteSpace(catBox.Text))
+        {
+            MainDisplayArea.Content = new TextBlock
+            {
+                Text = "All Boxes should be filled out", Foreground = Brushes.Orange, FontWeight = FontWeight.Bold
+            };
+            return;
+        }
         try 
         {
             using var con = new NpgsqlConnection(ConnectionString);
