@@ -18,6 +18,19 @@ public class DatabaseConnection
                             $"Username={_username};Password={_password};" +
                             $"Trust Server Certificate=true;"; 
     }
+    
+    //Constructor enables to find another port which isn't "5433"
+    public DatabaseConnection(string host, int port, string database, string username, string password)
+    {
+        _host = host;
+        _port = port;
+        _database = database;
+        _username = username;
+        _password = password;
+        _connectionString = $"Host={_host};Port={_port};Database={_database};" +
+                            $"Username={_username};Password={_password};" +
+                            $"Trust Server Certificate=true;";
+    }
 
     // Create, open and return new connection.
     public NpgsqlConnection GetConnection()

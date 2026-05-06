@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AvaloniaProject">
+    <option name="projectPerEditor">
+      <map>
+        <entry key="t4g3_pim/presentation/MainWindow.axaml" value="T4G3_PIM.csproj" />
+        <entry key="t4g3_pim/presentation/READProductsView.axaml" value="T4G3_PIM.csproj" />
+      </map>
+    </option>
+  </component>
+</project>

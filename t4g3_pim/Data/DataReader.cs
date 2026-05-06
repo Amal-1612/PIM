@@ -16,7 +16,13 @@ public class DataReader
     {
         _dbConn = new DatabaseConnection();
     }
-
+    
+    // Constructor Overload (accepting injected database connection):
+    public DataReader(DatabaseConnection dbConn)
+    {
+        _dbConn = dbConn;
+    }
+    
     //For one product
     public Product? GetProduct(int productID)
     {
