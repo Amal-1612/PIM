@@ -8,6 +8,8 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Npgsql;
+using System.Linq;
+using Avalonia.Data;
 using T4G3_PIM.Domain;
 using T4G3_PIM.Data;
 
@@ -19,8 +21,8 @@ public partial class MainWindow : Window
     private TextBox nameBox = new TextBox { Watermark = "Name" };
     private TextBox priceBox = new TextBox { Watermark = "Price" };
     private TextBox descBox = new TextBox { Watermark = "Description" };
-    private TextBox catBox = new TextBox { Watermark = "Category" };
-
+    private ComboBox categoryBox = new ComboBox();
+    
     // 1. Forbindelses-strengen (Login til Docker)
     private readonly string ConnectionString = "Host=localhost;Port=5433;Username=pim;Password=pim;Database=pim_db";
     
@@ -48,15 +50,14 @@ public partial class MainWindow : Window
         (nameBox.Parent as Panel)?.Children.Remove(nameBox);
         (priceBox.Parent as Panel)?.Children.Remove(priceBox);
         (descBox.Parent as Panel)?.Children.Remove(descBox);
-        (catBox.Parent as Panel)?.Children.Remove(catBox);
-        
+        (categoryBox.Parent as Panel)?.Children.Remove(categoryBox);        
         var stack = new StackPanel { Spacing = 10, Margin = new Avalonia.Thickness(20) };
         
         stack.Children.Add(new TextBlock{Text="Add New Product", FontSize=20, FontWeight=Avalonia.Media.FontWeight.Bold});
         stack.Children.Add(nameBox);
         stack.Children.Add(priceBox);
         stack.Children.Add(descBox);
-        stack.Children.Add(catBox);
+        stack.Children.Add(categoryBox);
         
         //knap som gør at man kan trykke
         var saveBtn=new Button
@@ -72,6 +73,11 @@ public partial class MainWindow : Window
         
         //her vises hele stakken i det område som er klar
         MainDisplayArea.Content = stack;
+        
+        var reader = new DataReader();
+        var categories = reader.GetCategories();
+
+        categoryBox.ItemsSource = categories;
     }
     
     //metode som virker til at gemme
@@ -80,7 +86,7 @@ public partial class MainWindow : Window
         //Checks if the attributes are filled out
         if (string.IsNullOrWhiteSpace(nameBox.Text) ||
             string.IsNullOrWhiteSpace(priceBox.Text) ||
-            string.IsNullOrWhiteSpace(catBox.Text))
+            categoryBox.SelectedItem == null)
         {
             MainDisplayArea.Content = new TextBlock
             {
@@ -98,8 +104,20 @@ public partial class MainWindow : Window
         
             using var cmd = new NpgsqlCommand(sql, con);
             cmd.Parameters.AddWithValue("n", nameBox.Text ?? "Uden navn");
-            cmd.Parameters.AddWithValue("c", 1); 
-            
+           //dropdown
+           var selected = categoryBox.SelectedItem as Category;
+
+            if (selected == null)
+            {
+                MainDisplayArea.Content = new TextBlock
+                {
+                    Text = "Please select a category",
+                    Foreground = Brushes.Orange
+                };
+                return;
+            }
+
+            cmd.Parameters.AddWithValue("c", selected.ID);
             await cmd.ExecuteNonQueryAsync();
 
             MainDisplayArea.Content = new TextBlock { Text = "✅ Succes! The product is saved in the database.", Foreground = Avalonia.Media.Brushes.Green };
@@ -120,7 +138,7 @@ public partial class MainWindow : Window
         stack.Children.Add(new TextBlock { Text = "Product name:" });
         stack.Children.Add(nameBox);
         stack.Children.Add(new TextBlock { Text = "Category:" });
-        stack.Children.Add(catBox);
+        stack.Children.Add(categoryBox);
         
         var getProductBtn=new Button{Content="Retrieve from database", Background=Avalonia.Media.Brushes.Green, Foreground=Avalonia.Media.Brushes.White};
         stack.Children.Add(getProductBtn);
@@ -128,16 +146,38 @@ public partial class MainWindow : Window
         var saveProductBtn = new Button {Content="Save to database", Background =  Avalonia.Media.Brushes.Blue, Foreground = Avalonia.Media.Brushes.White};
         stack.Children.Add(saveProductBtn);
         
-        getProductBtn.Click += (sender, args) =>
+       /* getProductBtn.Click += (sender, args) =>
         {
             var product = Product.RetriveProductFromDb(idBox.Text);
             if (product is not null)
             {
                 nameBox.Text = product.Name;
-                catBox.Text = product.Category?.Name ?? "No Category";
-            }
-        };
+               
+                //display fejl
+                var dataReader = new DataReader();
+                var category = dataReader.GetCategory(product.CategoryId);
+                var reader = new DataReader();
+                var categories = reader.GetCategories();
 
+                categoryBox.SelectedItem = categories
+                    .FirstOrDefault(c => c.ID == product.CategoryId);           }
+        };
+*/
+       getProductBtn.Click += (sender, args) =>
+       {
+           var product = Product.RetriveProductFromDb(idBox.Text);
+
+           if (product is not null)
+           {
+               nameBox.Text = product.Name;
+
+               var reader = new DataReader();
+               var categories = reader.GetCategories();
+
+               categoryBox.ItemsSource = categories;
+               categoryBox.SelectedValue = product.CategoryId;
+           }
+       };
         saveProductBtn.Click += (sender, args) =>
         {
             try
@@ -146,11 +186,8 @@ public partial class MainWindow : Window
                 {
                     ID = int.Parse(idBox.Text),
                     Name = nameBox.Text,
-                    Category = new Category
-                    {
-                        ID = 1,
-                        Name = catBox.Text
-                    }
+                    CategoryId = (categoryBox.SelectedItem as Category)?.ID ?? 0
+                    
                 };
                 Product.SaveProductToDb(updatedProduct);
 
