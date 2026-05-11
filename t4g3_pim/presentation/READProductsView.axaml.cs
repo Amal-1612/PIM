@@ -83,7 +83,7 @@ public partial class READProductsView : UserControl
                 grid.Columns.Add(new DataGridTextColumn
                 {
                     Header = "Category",
-                    Binding = new Binding("Category")
+                    Binding = new Binding("Category.Name") //Wrong binding has been fixed
                 });
                 break;
             case "categories":

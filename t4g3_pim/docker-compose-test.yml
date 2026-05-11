@@ -1,0 +1,15 @@
+﻿services:
+  postgres-test:
+    image: postgres:15
+    container_name: pim-db-test
+    environment:
+      POSTGRES_USER: pim
+      POSTGRES_PASSWORD: pim
+      POSTGRES_DB: pim_db_test
+    ports:
+      - "5434:5432"   # different port!
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/01_init.sql
+      - ./seed_test.sql:/docker-entrypoint-initdb.d/02_seed.sql
+      
+    
