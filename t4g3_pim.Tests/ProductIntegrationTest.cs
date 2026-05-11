@@ -14,10 +14,11 @@ public class ProductIntegrationTest
         public void Setup()
         {
             // Points to test DB container on port 5434
-            var conn = new DatabaseConnection("localhost", 5432, "pim_db_test", "pim", "pim");
+            var conn = new DatabaseConnection("localhost", 5434, "pim_db_test", "pim", "pim");
             _reader = new DataReader(conn);
         }
         
+        [Test]
         public void GetProducts_ReturnsAllProducts()
         {
             var products = _reader.GetProducts();
