@@ -15,7 +15,7 @@ public class DataWriter
 
     public bool CreateProduct(Product product)
     {
-        string statement = "INSERT INTO Products (name, category_id) VALUES (@name, @category_id)";
+        string statement = "INSERT INTO Products (name, category_id, status) VALUES (@name, @category_id, @status)";
 
         NpgsqlConnection connection = _dbConn.GetConnection();
 
