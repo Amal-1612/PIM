@@ -175,7 +175,7 @@ public partial class MainWindow : Window
                var categories = reader.GetCategories();
 
                categoryBox.ItemsSource = categories;
-               categoryBox.SelectedValue = product.CategoryId;
+               categoryBox.SelectedValue = product.Category;
            }
        };
         saveProductBtn.Click += (sender, args) =>
@@ -186,8 +186,7 @@ public partial class MainWindow : Window
                 {
                     ID = int.Parse(idBox.Text),
                     Name = nameBox.Text,
-                    CategoryId = (categoryBox.SelectedItem as Category)?.ID ?? 0
-                    
+                    Category = categoryBox.SelectedItem as Category                    
                 };
                 Product.SaveProductToDb(updatedProduct);
 
