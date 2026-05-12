@@ -36,4 +36,8 @@ CREATE TABLE specifications(
                                value TEXT NOT NULL,
                                specification_key VARCHAR (255) NOT NULL,
                                FOREIGN KEY (product_id) REFERENCES products(id)
-);
+); 
+
+--status for each products:
+ALTER TABLE products
+    ADD COLUMN status VARCHAR(20) DEFAULT 'Active'; 
