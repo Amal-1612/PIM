@@ -21,7 +21,7 @@ public partial class MainWindow : Window
     private TextBox nameBox = new TextBox { Watermark = "Name" };
     private TextBox priceBox = new TextBox { Watermark = "Price" };
     private TextBox descBox = new TextBox { Watermark = "Description" };
-    private ComboBox categoryBox = new ComboBox();
+    private ComboBox categoryBox = new ComboBox ();
     private ComboBox statusBox = new ComboBox //status
     {
         ItemsSource = new List<string>
@@ -57,7 +57,8 @@ public partial class MainWindow : Window
         (nameBox.Parent as Panel)?.Children.Remove(nameBox);
         (priceBox.Parent as Panel)?.Children.Remove(priceBox);
         (descBox.Parent as Panel)?.Children.Remove(descBox);
-        (categoryBox.Parent as Panel)?.Children.Remove(categoryBox);        
+        (categoryBox.Parent as Panel)?.Children.Remove(categoryBox); 
+        (statusBox.Parent as Panel)?.Children.Remove(statusBox);
         var stack = new StackPanel { Spacing = 10, Margin = new Avalonia.Thickness(20) };
         
         stack.Children.Add(new TextBlock{Text="Add New Product", FontSize=20, FontWeight=Avalonia.Media.FontWeight.Bold});
@@ -147,7 +148,6 @@ public partial class MainWindow : Window
         stack.Children.Add(nameBox);
         stack.Children.Add(new TextBlock { Text = "Category:" });
         stack.Children.Add(categoryBox);
-        stack.Children.Add(statusBox);//status
         
         var getProductBtn=new Button{Content="Retrieve from database", Background=Avalonia.Media.Brushes.Green, Foreground=Avalonia.Media.Brushes.White};
         stack.Children.Add(getProductBtn);
