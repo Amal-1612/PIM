@@ -85,6 +85,11 @@ public partial class READProductsView : UserControl
                     Header = "Category",
                     Binding = new Binding("Category.Name")
                 });
+                grid.Columns.Add(new DataGridTextColumn
+                {
+                    Header = "Status",
+                    Binding = new Binding("Status")
+                });
                 break;
             case "categories":
                 grid.Columns.Add(new DataGridTextColumn
