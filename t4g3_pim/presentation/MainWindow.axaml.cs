@@ -22,7 +22,14 @@ public partial class MainWindow : Window
     private TextBox priceBox = new TextBox { Watermark = "Price" };
     private TextBox descBox = new TextBox { Watermark = "Description" };
     private ComboBox categoryBox = new ComboBox();
-    
+    private ComboBox statusBox = new ComboBox //status
+    {
+        ItemsSource = new List<string>
+        {
+            "Active",
+            "Discontinued"
+        }
+    };
     // 1. Forbindelses-strengen (Login til Docker)
     private readonly string ConnectionString = "Host=localhost;Port=5433;Username=pim;Password=pim;Database=pim_db";
     
@@ -58,7 +65,8 @@ public partial class MainWindow : Window
         stack.Children.Add(priceBox);
         stack.Children.Add(descBox);
         stack.Children.Add(categoryBox);
-        
+        stack.Children.Add(statusBox); //status
+
         //knap som gør at man kan trykke
         var saveBtn=new Button
         {
@@ -139,6 +147,7 @@ public partial class MainWindow : Window
         stack.Children.Add(nameBox);
         stack.Children.Add(new TextBlock { Text = "Category:" });
         stack.Children.Add(categoryBox);
+        stack.Children.Add(statusBox);//status
         
         var getProductBtn=new Button{Content="Retrieve from database", Background=Avalonia.Media.Brushes.Green, Foreground=Avalonia.Media.Brushes.White};
         stack.Children.Add(getProductBtn);
@@ -186,7 +195,8 @@ public partial class MainWindow : Window
                 {
                     ID = int.Parse(idBox.Text),
                     Name = nameBox.Text,
-                    Category = categoryBox.SelectedItem as Category                    
+                    Category = categoryBox.SelectedItem as Category,       
+                    Status = statusBox.SelectedItem?.ToString() ?? "Active"
                 };
                 Product.SaveProductToDb(updatedProduct);
 
