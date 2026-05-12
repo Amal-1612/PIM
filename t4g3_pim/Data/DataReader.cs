@@ -40,7 +40,7 @@ public class DataReader
                         {
                             ID = reader.GetInt32(reader.GetOrdinal("id")),
                             Name = reader.GetString(reader.GetOrdinal("name")),
-                            Category = GetCategory(reader.GetInt32(reader.GetOrdinal("category_id")))
+                            Category = GetCategory(reader.GetInt32(reader.GetOrdinal("category")))
                         };
                     }
                 }
