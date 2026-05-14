@@ -27,63 +27,78 @@ public class DataReader
     public Product? GetProduct(int productID)
     {
         string query = "SELECT * FROM products WHERE id = @id";
-        using NpgsqlConnection conn = _dbConn.GetConnection();
+        NpgsqlConnection conn = _dbConn.GetConnection();
 
         try
         {
-            conn.Open();
+            if (conn.State != System.Data.ConnectionState.Open)
+                conn.Open();
 
-            using var command = new NpgsqlCommand(query, conn);
-            command.Parameters.AddWithValue("@id", productID);
-
-            using var reader = command.ExecuteReader();
-
-            if (reader.Read())
+            using (NpgsqlCommand command = new(query, conn))
             {
-                return new Product
+                command.Parameters.AddWithValue("@id", productID);
+
+                using (NpgsqlDataReader reader = command.ExecuteReader())
                 {
-                    ID = reader.GetInt32(reader.GetOrdinal("id")),
-                    Name = reader.GetString(reader.GetOrdinal("name")),
-                    CategoryId = reader.GetInt32(reader.GetOrdinal("category_id"))
-                };
+                    if (reader.Read())
+                    {
+                        return new Product
+                        {
+                            ID = reader.GetInt32(reader.GetOrdinal("id")),
+                            Name = reader.GetString(reader.GetOrdinal("name")),
+                            Category = GetCategory(reader.GetInt32(reader.GetOrdinal("category")))
+                        };
+                    }
+                }
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Database error: {ex.Message}");
+            Console.WriteLine($"Database error:{ex.Message }");
         }
-
+        finally
+        {
+            conn.Close();
+        }
         return null;
     }
     
-    //Multiple products (Tilføjet 03/05/26 - 6/3 rettet af amal):
+    //Multiple products (Tilføjet 03/05/26):
     public List<Product> GetProducts()
     {
         var products = new List<Product>();
-
+        
         string query = "SELECT * FROM products";
         using NpgsqlConnection conn = _dbConn.GetConnection();
 
         try
         {
-            conn.Open();
-
-            using var command = new NpgsqlCommand(query, conn);
-            using var reader = command.ExecuteReader();
-
-            while (reader.Read())
+            if (conn.State != System.Data.ConnectionState.Open)
+                conn.Open();
+            
+            using (NpgsqlCommand command = new(query, conn))
+            using (NpgsqlDataReader reader = command.ExecuteReader())
             {
-                products.Add(new Product
+                while (reader.Read())
                 {
-                    ID = reader.GetInt32(reader.GetOrdinal("id")),
-                    Name = reader.GetString(reader.GetOrdinal("name")),
-                    CategoryId = reader.GetInt32(reader.GetOrdinal("category_id"))
-                });
+                    products.Add(new Product
+                    {
+                        ID = reader.GetInt32(reader.GetOrdinal("id")),
+                        Name = reader.GetString(reader.GetOrdinal("name")),
+                        Category = GetCategory(reader.GetInt32(reader.GetOrdinal("category_id"))),
+                        Status = reader.GetString(reader.GetOrdinal("status")) //status
+                    });
+                }
             }
         }
+        
         catch (Exception ex)
         {
-            Console.WriteLine($"Database error: {ex.Message}");
+            Console.WriteLine($"Database error:{ex.Message }");
+        }
+        finally
+        {
+            conn.Close();
         }
 
         return products;
@@ -114,7 +129,8 @@ public class DataReader
             {
                 ID       = reader.GetInt32(reader.GetOrdinal("id")),
                 Name     = reader.GetString(reader.GetOrdinal("name")),
-                CategoryId = reader.GetInt32(reader.GetOrdinal("category_id"))            });
+                Category = GetCategory(reader.GetInt32(reader.GetOrdinal("category_id")))
+            });
         }
 
         return products;
@@ -144,7 +160,8 @@ public class DataReader
             {
                 ID       = reader.GetInt32(reader.GetOrdinal("id")),
                 Name     = reader.GetString(reader.GetOrdinal("name")),
-                CategoryId = reader.GetInt32(reader.GetOrdinal("category_id"))            });
+                Category = GetCategory(reader.GetInt32(reader.GetOrdinal("category_id")))
+            });
         }
 
         return products;

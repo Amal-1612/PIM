@@ -21,8 +21,15 @@ public partial class MainWindow : Window
     private TextBox nameBox = new TextBox { Watermark = "Name" };
     private TextBox priceBox = new TextBox { Watermark = "Price" };
     private TextBox descBox = new TextBox { Watermark = "Description" };
-    private ComboBox categoryBox = new ComboBox();
-    
+    private ComboBox categoryBox = new ComboBox ();
+    private ComboBox statusBox = new ComboBox //status
+    {
+        ItemsSource = new List<string>
+        {
+            "Active",
+            "Discontinued"
+        }
+    };
     // 1. Forbindelses-strengen (Login til Docker)
     private readonly string ConnectionString = "Host=localhost;Port=5433;Username=pim;Password=pim;Database=pim_db";
     
@@ -50,7 +57,8 @@ public partial class MainWindow : Window
         (nameBox.Parent as Panel)?.Children.Remove(nameBox);
         (priceBox.Parent as Panel)?.Children.Remove(priceBox);
         (descBox.Parent as Panel)?.Children.Remove(descBox);
-        (categoryBox.Parent as Panel)?.Children.Remove(categoryBox);        
+        (categoryBox.Parent as Panel)?.Children.Remove(categoryBox); 
+        (statusBox.Parent as Panel)?.Children.Remove(statusBox);
         var stack = new StackPanel { Spacing = 10, Margin = new Avalonia.Thickness(20) };
         
         stack.Children.Add(new TextBlock{Text="Add New Product", FontSize=20, FontWeight=Avalonia.Media.FontWeight.Bold});
@@ -58,7 +66,8 @@ public partial class MainWindow : Window
         stack.Children.Add(priceBox);
         stack.Children.Add(descBox);
         stack.Children.Add(categoryBox);
-        
+        stack.Children.Add(statusBox); //status
+
         //knap som gør at man kan trykke
         var saveBtn=new Button
         {
@@ -175,7 +184,7 @@ public partial class MainWindow : Window
                var categories = reader.GetCategories();
 
                categoryBox.ItemsSource = categories;
-               categoryBox.SelectedValue = product.CategoryId;
+               categoryBox.SelectedValue = product.Category;
            }
        };
         saveProductBtn.Click += (sender, args) =>
@@ -186,8 +195,8 @@ public partial class MainWindow : Window
                 {
                     ID = int.Parse(idBox.Text),
                     Name = nameBox.Text,
-                    CategoryId = (categoryBox.SelectedItem as Category)?.ID ?? 0
-                    
+                    Category = categoryBox.SelectedItem as Category,       
+                    Status = statusBox.SelectedItem?.ToString() ?? "Active"
                 };
                 Product.SaveProductToDb(updatedProduct);
 

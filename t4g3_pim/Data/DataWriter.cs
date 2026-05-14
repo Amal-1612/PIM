@@ -15,7 +15,7 @@ public class DataWriter
 
     public bool CreateProduct(Product product)
     {
-        string statement = "INSERT INTO Products (name, category_id) VALUES (@name, @category_id)";
+        string statement = "INSERT INTO Products (name, category_id, status) VALUES (@name, @category_id, @status)";
 
         NpgsqlConnection connection = _dbConn.GetConnection();
 
@@ -24,7 +24,7 @@ public class DataWriter
             NpgsqlCommand command = new(statement, connection);
 
             command.Parameters.AddWithValue("@name", product.Name);
-            command.Parameters.AddWithValue("@category_id", product.CategoryId); //ændrede 6/5
+            command.Parameters.AddWithValue("@category_id", product.Category); //ændrede 6/5
             return command.ExecuteNonQuery() > 0;
         }
     }
@@ -44,7 +44,7 @@ public class DataWriter
             using (NpgsqlCommand command = new NpgsqlCommand(query, conn))
             {
                 command.Parameters.AddWithValue("@name", product.Name);
-                command.Parameters.AddWithValue("@catId", product.CategoryId);               
+                command.Parameters.AddWithValue("@catId", product.Category);               
                 command.Parameters.AddWithValue("@id", product.ID);
                 int rowsAffected = command.ExecuteNonQuery();
                 Console.WriteLine($"Success: {rowsAffected} rows updated.");

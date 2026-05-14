@@ -12,4 +12,9 @@ public class Category : IFilterable
         Name,
         Description
     };
+//funktion fortæller at navnene i dropdown skal vises
+    public override string ToString()
+    {
+        return Name;
+    }
 }

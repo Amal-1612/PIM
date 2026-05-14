@@ -7,13 +7,16 @@ public class Product: IFilterable
 {
     public int ID { get; set; }
     public string Name { get; set; }
-    public int CategoryId { get; set; }
+    public Category Category { get; set; }
+    public  string Status { get; set; } = "Active";
     public string[] GetFilterFields()
     {
         return new string[]
         {
             ID.ToString(), 
             Name, 
+            Category?.Name,
+            
         };
     }
 
