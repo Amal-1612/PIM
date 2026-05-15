@@ -19,13 +19,17 @@ public class DatabaseConnection
                             $"Trust Server Certificate=true;"; 
     }
 
-    // Create, open and return new connection.
     public NpgsqlConnection GetConnection()
+    {
+        return new NpgsqlConnection(_connectionString);
+    }
+
+    // Create, open and return new connection.
+    /*public NpgsqlConnection GetConnection()
     {
         NpgsqlConnection connection = new(_connectionString);
 
         connection.Open();
-        
         return connection;
-    }
+    }*/
 }

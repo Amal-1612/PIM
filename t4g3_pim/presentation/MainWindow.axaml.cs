@@ -1,3 +1,5 @@
+using System.Linq;
+using Avalonia.Layout;
 using T4G3_PIM.t4g3_pim.presentation;
 
 namespace T4G3_PIM.presentation;
@@ -14,7 +16,9 @@ using T4G3_PIM.Data;
 
 
 public partial class MainWindow : Window
-{ 
+{
+    private StackPanel? _cachedUpdateStack = null;
+    
     private TextBox idBox = new TextBox { Watermark = "ID" };
     private TextBox nameBox = new TextBox { Watermark = "Name" };
     private TextBox priceBox = new TextBox { Watermark = "Price" };
@@ -110,17 +114,59 @@ public partial class MainWindow : Window
         }
     }
 
+    private void PrepareGlobalTextBoxes()
+    {
+        var globals = new List<Control>
+        {
+            idBox, nameBox, priceBox, catBox, descBox
+        };
+
+        foreach (var control in globals)
+        {
+            if (control.Parent is Panel oldPanel)
+            {
+                oldPanel.Children.Remove(control);
+            }
+        }
+    }
+
     public void OnUpdateClicked(object? sender, RoutedEventArgs e)
     {
-        var stack = new StackPanel { Spacing = 10, Margin = new Avalonia.Thickness(20) };
+        if (_cachedUpdateStack != null)
+        {
+            MainDisplayArea.Content = _cachedUpdateStack;
+            return;
+        }
         
+        
+        PrepareGlobalTextBoxes();
+        
+        int currentCategoryId = 0;
+        
+        var stack = new StackPanel { Spacing = 10, Margin = new Avalonia.Thickness(20) };
         stack.Children.Add(new TextBlock{Text="Update Product", FontSize=20, FontWeight=Avalonia.Media.FontWeight.Bold});
         
+        stack.Children.Add(new TextBlock { Text = "Enter product id to retrieve data:"});
         stack.Children.Add(idBox);
+        
         stack.Children.Add(new TextBlock { Text = "Product name:" });
         stack.Children.Add(nameBox);
+        
+        stack.Children.Add(new TextBlock { Text = "Price:"});
+        stack.Children.Add(priceBox);
+            
         stack.Children.Add(new TextBlock { Text = "Category:" });
         stack.Children.Add(catBox);
+        catBox.IsReadOnly = true;
+
+        stack.Children.Add(new TextBlock { Text = "Supplier:" });
+        var supplierDrop = new ComboBox { HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
+        stack.Children.Add(supplierDrop);
+
+        stack.Children.Add(new  TextBlock { Text = "Specifications:", FontWeight = Avalonia.Media.FontWeight.SemiBold});
+        StackPanel specsContainer = new StackPanel { Spacing = 5 };
+        stack.Children.Add(specsContainer);
+        List<Specifications> loadedSpecs = new();
         
         var getProductBtn=new Button{Content="Retrieve from database", Background=Avalonia.Media.Brushes.Green, Foreground=Avalonia.Media.Brushes.White};
         stack.Children.Add(getProductBtn);
@@ -128,13 +174,67 @@ public partial class MainWindow : Window
         var saveProductBtn = new Button {Content="Save to database", Background =  Avalonia.Media.Brushes.Blue, Foreground = Avalonia.Media.Brushes.White};
         stack.Children.Add(saveProductBtn);
         
+        var historyContainer = new StackPanel { Spacing = 5, Margin = new Avalonia.Thickness(0, 20, 0, 0) };
+        historyContainer.Children.Add(new TextBlock { Text = "Recent changes:", FontWeight = FontWeight.Bold });
+        stack.Children.Add(historyContainer);
+        
         getProductBtn.Click += (sender, args) =>
         {
-            var product = Product.RetriveProductFromDb(idBox.Text);
+            if (!int.TryParse(idBox.Text, out int pid)) return;
+
+            DataReader reader = new();
+            var product = reader.GetProduct(pid);
+            
             if (product is not null)
             {
                 nameBox.Text = product.Name;
+                priceBox.Text = product.Price.ToString();
                 catBox.Text = product.Category?.Name ?? "No Category";
+
+                currentCategoryId = product.Category?.ID ?? 0;
+                
+                loadedSpecs = reader.GetSpecificationsFromProduct(product.ID);
+                specsContainer.Children.Clear();
+                foreach (var spec in loadedSpecs)
+                {
+                    var specRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
+                    specRow.Children.Add(new TextBlock { Text = spec.Key + ":", Width = 100 });
+                    
+                    var valBox = new TextBox { Text = spec.Value, Width = 200, Tag = spec.ID};
+                    specRow.Children.Add(valBox);
+                    
+                    specsContainer.Children.Add(specRow);
+                }
+
+                var suppliers = reader.GetSuppliers();
+                supplierDrop.ItemsSource = suppliers;
+                if (product.Suppliers != null)
+                {
+                    var matchingSupplier = suppliers.FirstOrDefault(s => s.ID == product.Suppliers.ID);
+                    supplierDrop.SelectedItem = matchingSupplier;
+                }
+                else
+                {
+                    supplierDrop.SelectedIndex = -1;
+                }
+
+                var change = new DataReader();
+                var history = reader.GetProductHistory(int.Parse(idBox.Text));
+
+                var HistoryGrid = new DataGrid
+                {
+                    ItemsSource = history,
+                    Height = 200,
+                    IsReadOnly = true,
+                    AutoGenerateColumns = true
+                };
+                
+                historyContainer.Children.Clear();
+                historyContainer.Children.Add(new TextBlock { Text = "Recent changes:", FontWeight = FontWeight.Bold });
+                historyContainer.Children.Add(HistoryGrid);
+
+                saveProductBtn.Content = "Save to database";
+                saveProductBtn.Background = Avalonia.Media.Brushes.Blue;
             }
         };
 
@@ -146,13 +246,41 @@ public partial class MainWindow : Window
                 {
                     ID = int.Parse(idBox.Text),
                     Name = nameBox.Text,
+                    Price = decimal.Parse(priceBox.Text),
                     Category = new Category
                     {
-                        ID = 1,
+                        ID = currentCategoryId,
                         Name = catBox.Text
-                    }
+                    },
+                    Suppliers = supplierDrop.SelectedItem as Suppliers
                 };
+                
+                var updatedSpecs = new List<Specifications>();
+
+                foreach (var control in specsContainer.Children)
+                {
+                    if (control is StackPanel row)
+                    {
+                        var label = row.Children.OfType<TextBlock>().First();
+                        var input = row.Children.OfType<TextBox>().First();
+                        
+                        updatedSpecs.Add(new Specifications
+                            {
+                                ID = (int)input.Tag,
+                                ProductID = updatedProduct.ID,
+                                Key = label.Text.Replace(":", ""),
+                                Value = input.Text
+                            });
+                    }
+                }
+                
                 Product.SaveProductToDb(updatedProduct);
+
+                DataWriter writer = new DataWriter();
+                writer.UpdateSpecifications(updatedSpecs, loadedSpecs);
+                
+                var reader = new DataReader();
+                var history = reader.GetProductHistory(updatedProduct.ID);
 
                 saveProductBtn.Content = "Saved successfully";
                 saveProductBtn.Background = Avalonia.Media.Brushes.DarkBlue;
@@ -164,6 +292,7 @@ public partial class MainWindow : Window
                 Console.WriteLine($"Error: {ex.Message}");
             }
         };
+        _cachedUpdateStack = stack;
         MainDisplayArea.Content = stack;
     }
     
