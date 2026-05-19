@@ -6,9 +6,13 @@ namespace T4G3_PIM.Domain;
 public class Product: IFilterable
 {
     public int ID { get; set; }
-    public string Name { get; set; }
-    public Category Category { get; set; }
     public  string Status { get; set; } = "Active";
+    public string Name { get; set; } = "";
+    public Category Category { get; set; } = new();
+    public decimal Price { get; set; }
+    public string Description { get; set; } = "";
+    public Suppliers? Suppliers { get; set; }
+    
     public string[] GetFilterFields()
     {
         return new string[]

@@ -27,12 +27,22 @@ public class DatabaseInitializer
     private bool TablesExists()
     {
         using var conn = _dbConn.GetConnection();
+        conn.Open();
+        
+        using var cmd = new NpgsqlCommand($"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public'", conn);
+        var result = Convert.ToInt32(cmd.ExecuteScalar());
+        return result > 0;
+    }
+    
+    /*private bool TablesExists()
+    {
+        using var conn = _dbConn.GetConnection();
         using var cmd = new NpgsqlCommand(
             "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'products'",
             conn);
        
         return (long)cmd.ExecuteScalar() > 0;
-    }
+    }*/
 
     private void ExecuteFile(string path)
     {

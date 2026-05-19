@@ -41,3 +41,13 @@ CREATE TABLE specifications(
 --status for each products:
 ALTER TABLE products
     ADD COLUMN status VARCHAR(20) DEFAULT 'Active'; 
+
+--Tabel 6 (product change)
+CREATE TABLE product_change(
+    id SERIAL PRIMARY KEY,
+    product_id INT NOT NULL,
+    change TEXT NOT NULL,
+    old_value TEXT,
+    new_text TEXT,
+    changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

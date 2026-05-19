@@ -6,6 +6,7 @@ DROP TABLE IF EXISTS prices CASCADE;
 DROP TABLE IF EXISTS products CASCADE;
 DROP TABLE IF EXISTS suppliers CASCADE;
 DROP TABLE IF EXISTS categories CASCADE;
+DROP TABLE IF EXISTS product_change CASCADE;
 
 CREATE TABLE categories (
                             id SERIAL PRIMARY KEY,
@@ -13,18 +14,20 @@ CREATE TABLE categories (
                             description TEXT
 );
 
-CREATE TABLE products (
-                          id SERIAL PRIMARY KEY,
-                          name VARCHAR(255) NOT NULL,
-                          category_id INT NOT NULL,
-                          status VARCHAR(20) NOT NULL DEFAULT 'active',
-                          FOREIGN KEY (category_id) REFERENCES categories(id)
-);
-
 CREATE TABLE suppliers (
                            id SERIAL PRIMARY KEY,
                            name VARCHAR(255) NOT NULL UNIQUE,
                            phone VARCHAR(20)
+);
+
+CREATE TABLE products (
+                          id SERIAL PRIMARY KEY,
+                          name VARCHAR(255) NOT NULL,
+                          category_id INT NOT NULL,
+                          supplier_id INT,
+                          status VARCHAR(20) NOT NULL DEFAULT 'active',
+                          FOREIGN KEY (category_id) REFERENCES categories(id),
+                          FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
 );
 
 CREATE TABLE prices (
@@ -40,6 +43,14 @@ CREATE TABLE specifications (
                                 value TEXT NOT NULL,
                                 specification_key VARCHAR(255) NOT NULL,
                                 FOREIGN KEY (product_id) REFERENCES products(id)
+);
+CREATE TABLE product_change(
+                               id SERIAL PRIMARY KEY,
+                               product_id INT NOT NULL,
+                               change TEXT NOT NULL,
+                               old_value TEXT,
+                               new_text TEXT,
+                               changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- categories

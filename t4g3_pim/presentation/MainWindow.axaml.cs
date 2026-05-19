@@ -1,3 +1,5 @@
+using System.Linq;
+using Avalonia.Layout;
 using T4G3_PIM.t4g3_pim.presentation;
 
 namespace T4G3_PIM.presentation;
@@ -16,7 +18,9 @@ using T4G3_PIM.Data;
 
 
 public partial class MainWindow : Window
-{ 
+{
+    private StackPanel? _cachedUpdateStack = null;
+    
     private TextBox idBox = new TextBox { Watermark = "ID" };
     private TextBox nameBox = new TextBox { Watermark = "Name" };
     private TextBox priceBox = new TextBox { Watermark = "Price" };
@@ -53,6 +57,8 @@ public partial class MainWindow : Window
 
     public void OnCreateClicked(object? sender, RoutedEventArgs e)
     {
+        PrepareGlobalTextBoxes();
+        
         //Fix for crash
         (nameBox.Parent as Panel)?.Children.Remove(nameBox);
         (priceBox.Parent as Panel)?.Children.Remove(priceBox);
@@ -101,35 +107,48 @@ public partial class MainWindow : Window
             {
                 Text = "All Boxes should be filled out", Foreground = Brushes.Orange, FontWeight = FontWeight.Bold
             };
+            return; 
+        }
+    
+        if (!decimal.TryParse(priceBox.Text, out decimal enteredPrice))
+        {
+            MainDisplayArea.Content = new TextBlock { Text = "Please enter a valid number for price", Foreground = Brushes.Orange };
             return;
         }
+
         try 
         {
             using var con = new NpgsqlConnection(ConnectionString);
             await con.OpenAsync(); 
 
             // 2. SQL-kommandoen
-            string sql = "INSERT INTO products (name, category_id) VALUES (@n, @c)";
-        
-            using var cmd = new NpgsqlCommand(sql, con);
-            cmd.Parameters.AddWithValue("n", nameBox.Text ?? "Uden navn");
-           //dropdown
-           var selected = categoryBox.SelectedItem as Category;
-
-            if (selected == null)
+            string productSql = "INSERT INTO products (name, category_id) VALUES (@n, @c) RETURNING id;";
+    
+            int newProductId;
+            using (var cmd = new NpgsqlCommand(productSql, con))
             {
-                MainDisplayArea.Content = new TextBlock
+                cmd.Parameters.AddWithValue("n", nameBox.Text ?? "Uden navn");
+            
+                var selected = categoryBox.SelectedItem as Category;
+                if (selected == null)
                 {
-                    Text = "Please select a category",
-                    Foreground = Brushes.Orange
-                };
-                return;
+                    MainDisplayArea.Content = new TextBlock { Text = "Please select a category", Foreground = Brushes.Orange };
+                    return;
+                }
+                cmd.Parameters.AddWithValue("c", selected.ID);
+            
+                newProductId = Convert.ToInt32(await cmd.ExecuteScalarAsync());
+            }
+        
+            string priceSql = "INSERT INTO prices (product_id, value) VALUES (@prodId, @val);";
+            using (var priceCmd = new NpgsqlCommand(priceSql, con))
+            {
+                priceCmd.Parameters.AddWithValue("prodId", newProductId);
+                priceCmd.Parameters.AddWithValue("val", enteredPrice);
+                await priceCmd.ExecuteNonQueryAsync();
             }
 
-            cmd.Parameters.AddWithValue("c", selected.ID);
-            await cmd.ExecuteNonQueryAsync();
-
-            MainDisplayArea.Content = new TextBlock { Text = "✅ Succes! The product is saved in the database.", Foreground = Avalonia.Media.Brushes.Green };
+            MainDisplayArea.Content = new TextBlock { Text = "✅ Succes! The product and price are saved in the database.", Foreground = Avalonia.Media.Brushes.Green };
         }
         catch (Exception ex)
         {
@@ -137,68 +156,225 @@ public partial class MainWindow : Window
         }
     }
 
+    private void PrepareGlobalTextBoxes()
+    {
+        var globals = new List<Control>
+        {
+            idBox, nameBox, priceBox, categoryBox, descBox, statusBox
+        };
+
+        foreach (var control in globals)
+        {
+            if (control.Parent is Panel oldPanel)
+            {
+                oldPanel.Children.Remove(control);
+            }
+        }
+    }
+
     public void OnUpdateClicked(object? sender, RoutedEventArgs e)
     {
+
+        (idBox.Parent as Panel)?.Children.Remove(idBox);
+
         var stack = new StackPanel { Spacing = 10, Margin = new Avalonia.Thickness(20) };
-        
-        stack.Children.Add(new TextBlock{Text="Update Product", FontSize=20, FontWeight=Avalonia.Media.FontWeight.Bold});
-        
+        stack.Children.Add(new TextBlock
+            { Text = "Update Product", FontSize = 20, FontWeight = Avalonia.Media.FontWeight.Bold });
+
+        stack.Children.Add(new TextBlock { Text = "Enter product id to retrieve data:" });
         stack.Children.Add(idBox);
-        stack.Children.Add(new TextBlock { Text = "Product name:" });
-        stack.Children.Add(nameBox);
-        stack.Children.Add(new TextBlock { Text = "Category:" });
-        stack.Children.Add(categoryBox);
-        
-        var getProductBtn=new Button{Content="Retrieve from database", Background=Avalonia.Media.Brushes.Green, Foreground=Avalonia.Media.Brushes.White};
-        stack.Children.Add(getProductBtn);
-        
-        var saveProductBtn = new Button {Content="Save to database", Background =  Avalonia.Media.Brushes.Blue, Foreground = Avalonia.Media.Brushes.White};
-        stack.Children.Add(saveProductBtn);
-        
-       /* getProductBtn.Click += (sender, args) =>
+
+        var nameBoxLocal = new TextBox { Watermark = "Name" };
+        var priceBoxLocal = new TextBox { Watermark = "Price" };
+        var categoryBoxLocal = new ComboBox
+            { HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
+        var supplierDropLocal = new ComboBox
+            { HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
+
+        var statusBoxLocal = new ComboBox
         {
-            var product = Product.RetriveProductFromDb(idBox.Text);
+            HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+            ItemsSource = new List<string>
+            {
+                "Active", "Discontinued"
+            }
+        };
+
+        stack.Children.Add(new TextBlock { Text = "Product name:" });
+        stack.Children.Add(nameBoxLocal);
+
+        stack.Children.Add(new TextBlock { Text = "Price:" });
+        stack.Children.Add(priceBoxLocal);
+
+        stack.Children.Add(new TextBlock { Text = "Category:" });
+        stack.Children.Add(categoryBoxLocal);
+
+        stack.Children.Add(new TextBlock { Text = "Supplier:" });
+        stack.Children.Add(supplierDropLocal);
+        
+        stack.Children.Add(new TextBlock { Text = "Status:" });
+        stack.Children.Add(statusBoxLocal);
+
+        stack.Children.Add(new TextBlock { Text = "Specifications:", FontWeight = Avalonia.Media.FontWeight.SemiBold });
+        StackPanel specsContainer = new StackPanel { Spacing = 5 };
+        stack.Children.Add(specsContainer);
+        List<Specifications> loadedSpecs = new();
+
+        var getProductBtn = new Button
+        {
+            Content = "Retrieve from database", Background = Avalonia.Media.Brushes.Green,
+            Foreground = Avalonia.Media.Brushes.White
+        };
+        stack.Children.Add(getProductBtn);
+
+        var saveProductBtn = new Button
+        {
+            Content = "Save to database", Background = Avalonia.Media.Brushes.Blue,
+            Foreground = Avalonia.Media.Brushes.White
+        };
+        stack.Children.Add(saveProductBtn);
+
+        var historyContainer = new StackPanel { Spacing = 5, Margin = new Avalonia.Thickness(0, 20, 0, 0) };
+        stack.Children.Add(historyContainer);
+
+        DataReader initialReader = new DataReader();
+        var allCategories = initialReader.GetCategories();
+        categoryBoxLocal.ItemsSource = allCategories;
+
+        getProductBtn.Click += (s, args) =>
+        {
+            if (!int.TryParse(idBox.Text, out int pid)) return;
+
+            DataReader reader = new();
+            var product = reader.GetProduct(pid);
+
             if (product is not null)
             {
-                nameBox.Text = product.Name;
-               
-                //display fejl
-                var dataReader = new DataReader();
-                var category = dataReader.GetCategory(product.CategoryId);
-                var reader = new DataReader();
-                var categories = reader.GetCategories();
+                nameBoxLocal.Text = product.Name;
+                priceBoxLocal.Text = product.Price.ToString();
 
-                categoryBox.SelectedItem = categories
-                    .FirstOrDefault(c => c.ID == product.CategoryId);           }
+                if (product.Category != null && allCategories != null)
+                {
+                    var matchingCategory = allCategories.FirstOrDefault(c => c.ID == product.Category.ID);
+                    categoryBoxLocal.SelectedItem = matchingCategory;
+                }
+
+                if (!string.IsNullOrEmpty(product.Status))
+                {
+                    var items = statusBoxLocal.ItemsSource as List<string>;
+                    var matchingStatus = items?.FirstOrDefault(st => st.Equals(product.Status, StringComparison.OrdinalIgnoreCase));
+                    statusBoxLocal.SelectedItem = matchingStatus;
+                }
+                else
+                {
+                    statusBoxLocal.SelectedIndex = -1;
+                }
+
+                loadedSpecs = reader.GetSpecificationsFromProduct(product.ID);
+                specsContainer.Children.Clear();
+                foreach (var spec in loadedSpecs)
+                {
+                    var specRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
+                    specRow.Children.Add(new TextBlock { Text = spec.Key + ":", Width = 100 });
+                    var valBox = new TextBox { Text = spec.Value, Width = 200, Tag = spec.ID };
+                    specRow.Children.Add(valBox);
+                    specsContainer.Children.Add(specRow);
+                }
+
+                var suppliers = reader.GetSuppliers();
+                supplierDropLocal.ItemsSource = suppliers;
+                if (product.Suppliers != null)
+                {
+                    supplierDropLocal.SelectedItem = suppliers.FirstOrDefault(sup => sup.ID == product.Suppliers.ID);
+                }
+
+                var history = reader.GetProductHistory(pid);
+                var HistoryGrid = new DataGrid
+                    { ItemsSource = history, Height = 200, IsReadOnly = true, AutoGenerateColumns = true };
+
+                historyContainer.Children.Clear();
+                historyContainer.Children.Add(new TextBlock { Text = "Recent changes:", FontWeight = FontWeight.Bold });
+                historyContainer.Children.Add(HistoryGrid);
+            }
         };
-*/
-       getProductBtn.Click += (sender, args) =>
-       {
-           var product = Product.RetriveProductFromDb(idBox.Text);
 
-           if (product is not null)
-           {
-               nameBox.Text = product.Name;
-
-               var reader = new DataReader();
-               var categories = reader.GetCategories();
-
-               categoryBox.ItemsSource = categories;
-               categoryBox.SelectedValue = product.Category;
-           }
-       };
-        saveProductBtn.Click += (sender, args) =>
+        saveProductBtn.Click += async (s, args) =>
         {
             try
             {
+                if (!decimal.TryParse(priceBoxLocal.Text, out decimal updatedPrice))
+                {
+                    saveProductBtn.Content = "Invalid Price";
+                    saveProductBtn.Background = Avalonia.Media.Brushes.Red;
+                    return;
+                }
+
                 var updatedProduct = new Product
                 {
                     ID = int.Parse(idBox.Text),
-                    Name = nameBox.Text,
-                    Category = categoryBox.SelectedItem as Category,       
-                    Status = statusBox.SelectedItem?.ToString() ?? "Active"
+                    Name = nameBoxLocal.Text,
+                    Price = updatedPrice,
+                    Category = categoryBoxLocal.SelectedItem as Category,
+                    Suppliers = supplierDropLocal.SelectedItem as Suppliers,
+                    Status = statusBoxLocal.SelectedItem as string ?? "Active" 
                 };
+
+            
                 Product.SaveProductToDb(updatedProduct);
+                using (var conn = new NpgsqlConnection(ConnectionString))
+                {
+                    await conn.OpenAsync();
+
+
+                    string oldStatusSql = "SELECT status FROM products WHERE id = @pid;";
+                    string oldStatus = "Unkown";
+                    using (var getCmd = new NpgsqlCommand(oldStatusSql, conn))
+                    {
+                        getCmd.Parameters.AddWithValue("pid", updatedProduct.ID);
+                        var dbResult = await getCmd.ExecuteScalarAsync();
+                        if (dbResult != null && dbResult != DBNull.Value)
+                        {
+                            string rawStatus = dbResult.ToString()!;
+                            if (!string.IsNullOrEmpty(rawStatus))
+                            {
+                                oldStatus = char.ToUpper(rawStatus[0]) + rawStatus.Substring(1);
+                            }
+                        }
+                    }
+
+                    string updateStatusSql = "UPDATE products SET status = @status WHERE id = @pid";
+                    using (var statusCmd = new NpgsqlCommand(updateStatusSql, conn))
+                    {
+                        statusCmd.Parameters.AddWithValue("status", updatedProduct.Status.ToLower());
+                        statusCmd.Parameters.AddWithValue("pid", updatedProduct.ID);
+                        await statusCmd.ExecuteNonQueryAsync();
+                    }
+                    
+                    string logStatus =
+                        @"INSERT INTO product_change (product_id, change, old_value, new_text) VALUES (@pid, 'Status', @oldStatus, @newStatus);";
+                    using (var logCmd = new NpgsqlCommand(logStatus, conn))
+                    {
+                        logCmd.Parameters.AddWithValue("pid", updatedProduct.ID);
+                        logCmd.Parameters.AddWithValue("oldStatus", oldStatus);
+                        logCmd.Parameters.AddWithValue("newStatus", updatedProduct.Status);
+                        await logCmd.ExecuteNonQueryAsync();
+                    }
+                
+                
+                    string checkSql = "SELECT COUNT(1) FROM prices WHERE product_id = @pid";
+                    using var checkCmd = new NpgsqlCommand(checkSql, conn);
+                    checkCmd.Parameters.AddWithValue("pid", updatedProduct.ID);
+                    long exists = (long)await checkCmd.ExecuteScalarAsync();
+
+                    string writePriceSql = exists > 0
+                        ? "UPDATE prices SET value = @val WHERE product_id = @pid"
+                        : "INSERT INTO prices (product_id, value) VALUES (@pid, @val)";
+
+                    using var priceCmd = new NpgsqlCommand(writePriceSql, conn);
+                    priceCmd.Parameters.AddWithValue("pid", updatedProduct.ID);
+                    priceCmd.Parameters.AddWithValue("val", updatedPrice);
+                    await priceCmd.ExecuteNonQueryAsync();
+                }
 
                 saveProductBtn.Content = "Saved successfully";
                 saveProductBtn.Background = Avalonia.Media.Brushes.DarkBlue;
@@ -207,13 +383,13 @@ public partial class MainWindow : Window
             {
                 saveProductBtn.Content = "Error!";
                 saveProductBtn.Background = Avalonia.Media.Brushes.Red;
-                Console.WriteLine($"Error: {ex.Message}");
+                Console.WriteLine($"Error updating product elements: {ex.Message}");
             }
         };
         MainDisplayArea.Content = stack;
     }
-    
-    
+
+
     //Viser datagrid i et gitter.
     private static Border WrapInBorder(string title, DataGrid grid)
     {
