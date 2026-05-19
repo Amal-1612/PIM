@@ -349,18 +349,21 @@ public partial class MainWindow : Window
                         statusCmd.Parameters.AddWithValue("pid", updatedProduct.ID);
                         await statusCmd.ExecuteNonQueryAsync();
                     }
-                    
-                    string logStatus =
-                        @"INSERT INTO product_change (product_id, change, old_value, new_text) VALUES (@pid, 'Status', @oldStatus, @newStatus);";
-                    using (var logCmd = new NpgsqlCommand(logStatus, conn))
+
+                    if (!string.Equals(oldStatus, updatedProduct.Status, StringComparison.OrdinalIgnoreCase))
                     {
-                        logCmd.Parameters.AddWithValue("pid", updatedProduct.ID);
-                        logCmd.Parameters.AddWithValue("oldStatus", oldStatus);
-                        logCmd.Parameters.AddWithValue("newStatus", updatedProduct.Status);
-                        await logCmd.ExecuteNonQueryAsync();
+                        string logStatus =
+                            @"INSERT INTO product_change (product_id, change, old_value, new_text) VALUES (@pid, 'Status', @oldStatus, @newStatus);";
+                        using (var logCmd = new NpgsqlCommand(logStatus, conn))
+                        {
+                            logCmd.Parameters.AddWithValue("pid", updatedProduct.ID);
+                            logCmd.Parameters.AddWithValue("oldStatus", oldStatus);
+                            logCmd.Parameters.AddWithValue("newStatus", updatedProduct.Status);
+                            await logCmd.ExecuteNonQueryAsync();
+                        }
                     }
-                
-                
+
+
                     string checkSql = "SELECT COUNT(1) FROM prices WHERE product_id = @pid";
                     using var checkCmd = new NpgsqlCommand(checkSql, conn);
                     checkCmd.Parameters.AddWithValue("pid", updatedProduct.ID);
