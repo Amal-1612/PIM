@@ -524,12 +524,64 @@ public partial class MainWindow : Window
 
         deleteButton.Click += async (_, _) =>
         {
-            await OnDeleteFromDb(DeleteProductBox.Text);
+            string targetName = DeleteProductBox.Text?.Trim() ?? "";
+            if (string.IsNullOrWhiteSpace(targetName))
+            {
+                MainDisplayArea.Content = new TextBlock { Text = "Please enter a product name first.", Foreground = Brushes.Orange };
+                return;
+            }
+            ShowDeleteConfirmation(targetName);
         };
 
         stack.Children.Add(deleteButton);
 
         MainDisplayArea.Content = stack;
+    }
+
+    private void ShowDeleteConfirmation(string productName)
+    {
+        var confirmationStack = new StackPanel { Spacing = 15, Margin = new Avalonia.Thickness(20) };
+        
+        confirmationStack.Children.Add(new TextBlock
+        {
+            Text =
+                $"Are you sure you want to delete '{productName}'?",
+            TextWrapping = TextWrapping.Wrap,
+            FontSize = 14
+        });
+
+        var buttonPanel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 15 };
+
+        var confirmBtn = new Button
+        {
+            Content = "Yes",
+            Background = Brushes.Gray,
+            Foreground = Brushes.White,
+            Padding = new Avalonia.Thickness(12, 6)
+        };
+
+        var cancelBtn = new Button
+        {
+            Content = "No",
+            Background = Brushes.Gray,
+            Foreground = Brushes.White,
+            Padding = new Avalonia.Thickness(12, 6)
+        };
+
+        confirmBtn.Click += async (_, _) =>
+        {
+            MainDisplayArea.Content = new TextBlock { Text = "Processing deletion...", Foreground = Brushes.Gray };
+            await OnDeleteFromDb(productName);
+        };
+
+        cancelBtn.Click += (s, e) => { OnDeleteClicked(s, e); };
+
+        buttonPanel.Children.Add(confirmBtn);
+        buttonPanel.Children.Add(cancelBtn);
+        confirmationStack.Children.Add(buttonPanel);
+
+        // Swap content area to display confirmation screen
+        MainDisplayArea.Content = confirmationStack;
     }
 
     public async Task OnDeleteFromDb(string? name)

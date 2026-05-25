@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("T4G3_PIM")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e10ce15824c187781157bd0b644f2f9d96d93de3")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dd04fe1fcf56b4e4c5b8c65a36b7f249709821a9")]
 [assembly: System.Reflection.AssemblyProductAttribute("T4G3_PIM")]
 [assembly: System.Reflection.AssemblyTitleAttribute("T4G3_PIM")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
