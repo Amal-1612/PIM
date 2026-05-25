@@ -541,13 +541,38 @@ public partial class MainWindow : Window
             using var con = new NpgsqlConnection(connectionString);
             await con.OpenAsync();
 
-            string sql = "DELETE FROM products WHERE name = @name";
+            
+            //method to get id from inputted product name
+            int? productID = null;
+            string getID = "Select id FROM products WHERE name = @name";
+            using var getIDcmd = new NpgsqlCommand(getID, con);
+            {
+                getIDcmd.Parameters.AddWithValue("name", name);
+                var result = await getIDcmd.ExecuteScalarAsync();
+                productID = Convert.ToInt32(result);
+            }
 
-            using var cmd = new NpgsqlCommand(sql, con);
-            cmd.Parameters.AddWithValue("name", name ?? "");
+            string deletePrice = "DELETE FROM prices WHERE product_id = @pid";
+            using var deletePriceCmd = new NpgsqlCommand(deletePrice, con);
+            {
+                deletePriceCmd.Parameters.AddWithValue("pid", productID.Value);
+                var result = await deletePriceCmd.ExecuteNonQueryAsync();
+            }
+            
+            string deleteSpecification = "DELETE FROM specifications WHERE product_id = @pid";
+            using var deleteSpecificationCmd = new NpgsqlCommand(deleteSpecification, con);
+            {
+                deleteSpecificationCmd.Parameters.AddWithValue("pid", productID.Value);
+                var result = await deleteSpecificationCmd.ExecuteNonQueryAsync();
+            }
+            
+            string product_sql = "DELETE FROM products WHERE id = @pid";
+            
+            using var cmd = new NpgsqlCommand(product_sql, con);
+            cmd.Parameters.AddWithValue("pid", productID.Value);
 
             int counter = await cmd.ExecuteNonQueryAsync();
-
+            
             MainDisplayArea.Content = new TextBlock
             {
                 Text = counter > 0
